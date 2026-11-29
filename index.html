@@ -694,7 +694,18 @@ function ouvrirFeuille(p){
 function fermerFeuille(){ sheet.hidden=true; sheet.innerHTML=""; }
 
 /* ===== Importer ===== */
-let texteImport="";
+let texteImport="", msgImport="";
+// Lien de partage : #import=<patron compressé (deflate-raw) en base64url>. Le patron voyage dans le lien, il n'est jamais publié.
+async function lireLien(){
+  try{
+    const b64=location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/");
+    const octets=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const flux=new Blob([octets]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    texteImport=await new Response(flux).text();
+    msgImport="Patron reçu par un lien : vérifie-le, puis ajoute-le.";
+  }catch(e){ msgImport="Ce lien de patron est abîmé ou incomplet : demande-le à nouveau, ou utilise le fichier."; }
+  history.replaceState(null,"","#importer");
+}
 function vueImporter(){
   montrerNav(null);
   app.innerHTML=`
@@ -704,6 +715,7 @@ function vueImporter(){
     <p class="hint" id="imp-msg" role="status"></p>
     <textarea id="imp-texte" placeholder="PATRON …" aria-label="Texte du patron">${esc(texteImport)}</textarea>
     <div id="imp-apercu" style="display:grid;gap:12px"></div>`;
+  if(msgImport){ $("#imp-msg").textContent=msgImport; msgImport=""; }
   majApercu();
 }
 function majApercu(){
@@ -847,6 +859,7 @@ function ouvrirNotice(p,i){
 
 /* ===== Routes ===== */
 function route(){
+  if(location.hash.startsWith("#import=")){ lireLien().then(route); return; }
   fermerFeuille(); aSupprimer=aSupprimer && location.hash==="#en-cours" ? aSupprimer : null;
   const h=decodeURIComponent(location.hash.slice(1));
   if(!h.startsWith("projet-")&&!h.startsWith("piece-")) ecranAllume(false);
