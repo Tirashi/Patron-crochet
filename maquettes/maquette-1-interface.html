@@ -1,0 +1,394 @@
+<title>Atelier crochet, maquette 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&family=Inter:wght@400;500;600&family=Nunito:wght@400;700;900&display=swap">
+<style>
+/* Mise en page : trois onglets (A, B, C), chacun deux écrans de téléphone côte à côte (empilés sur téléphone) et une note. */
+:root{
+  --bg:#eef1ec; --fg:#1c261f; --muted:#5d6a60; --line:#d3dbd1; --tab:#ffffff; --accent:#2c7a3e; --accent-ink:#ffffff;
+  --font-ui:"Inter",system-ui,sans-serif; --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121813; --fg:#e4ece4; --muted:#9aab9d; --line:#2b372e; --tab:#1b231d; --accent:#6fcf82; --accent-ink:#0d1a10; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121813; --fg:#e4ece4; --muted:#9aab9d; --line:#2b372e; --tab:#1b231d; --accent:#6fcf82; --accent-ink:#0d1a10; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-ui);padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:grid;gap:20px}
+h1{font:800 clamp(1.6rem,4.5vw,2.2rem)/1.1 var(--font-display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:600 .95rem var(--font-ui);min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--tab);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dir{display:grid;gap:18px}
+.phones{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.note{background:var(--tab);border:1px solid var(--line);border-radius:14px;padding:16px 18px;max-width:760px;margin:0 auto;display:grid;gap:8px}
+.note h2{font:800 1.2rem var(--font-display);margin:0}
+.note ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.note p{margin:0}
+
+/* ---- Cadre de téléphone (commun) ---- */
+.phone{width:min(340px,100%);height:700px;border-radius:38px;padding:10px;background:#0f1411;box-shadow:0 14px 40px rgba(0,0,0,.22);flex:none}
+.scr{position:relative;height:100%;border-radius:30px;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:10px 22px 4px;font:600 12px var(--font-ui);opacity:.75}
+.cap{text-align:center;color:var(--muted);font-size:.85rem;margin-top:8px}
+figure{margin:0;flex:0 1 340px;min-width:0}
+
+/* ---- Direction A : Pas à pas ---- */
+.a{--a-bg:#edf2ee;--a-card:#ffffff;--a-ink:#15241a;--a-mut:#5e6f63;--a-acc:#1f6f43;--a-gold:#e3b23c;--a-soft:#dcebe0;
+  background:var(--a-bg);color:var(--a-ink);font-family:"Inter",sans-serif}
+.a .top{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+.a .top b{font:800 1.15rem "Bricolage Grotesque",sans-serif;flex:1}
+.a .ic{width:34px;height:34px;border-radius:50%;background:var(--a-card);display:grid;place-items:center;font-weight:600}
+.a .body{flex:1;padding:0 18px;display:grid;gap:14px;align-content:start}
+.a .q{font:600 .8rem "Inter",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--a-mut);margin-bottom:6px}
+.a .pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.a .pill{background:var(--a-card);border-radius:12px;min-height:44px;display:grid;place-items:center;font:600 .95rem "Inter",sans-serif}
+.a .pill small{display:block;font-size:.65rem;font-weight:500;color:var(--a-mut);line-height:1}
+.a .on{background:var(--a-acc);color:#fff}.a .on small{color:#cfe6d6}
+.a .hooks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.a .hook{background:var(--a-card);border-radius:12px;min-height:56px;display:grid;place-items:center;font:800 1.15rem "Bricolage Grotesque",sans-serif}
+.a .hook small{font:500 .65rem "Inter",sans-serif;color:var(--a-mut);display:block;margin-top:-6px}
+.a .hook.on small{color:#cfe6d6}
+.a .steppers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a .stp{background:var(--a-card);border-radius:12px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between}
+.a .stp i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--a-soft);display:grid;place-items:center;font-weight:600}
+.a .stp b{font:800 1.3rem "Bricolage Grotesque",sans-serif;text-align:center;line-height:1}
+.a .stp b small{display:block;font:500 .65rem "Inter",sans-serif;color:var(--a-mut)}
+.a .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--a-card);border-radius:12px;padding:4px;gap:4px}
+.a .seg span{min-height:38px;display:grid;place-items:center;border-radius:9px;font-weight:600;font-size:.9rem}
+.a .sum{margin:12px;background:var(--a-ink);color:#fff;border-radius:22px;padding:14px 16px;display:grid;gap:10px}
+.a .sum .n{display:flex;justify-content:space-between;font:800 1.05rem "Bricolage Grotesque",sans-serif}
+.a .sum .n small{display:block;font:500 .7rem "Inter",sans-serif;opacity:.7}
+.a .go{background:var(--a-gold);color:var(--a-ink);border-radius:14px;min-height:48px;display:grid;place-items:center;font:800 1.05rem "Bricolage Grotesque",sans-serif}
+.a .bar{height:6px;border-radius:9px;background:var(--a-soft);overflow:hidden;margin:0 18px}
+.a .bar i{display:block;height:100%;width:15%;background:var(--a-acc)}
+.a .round{background:var(--a-card);border-radius:24px;padding:18px;display:grid;gap:6px}
+.a .round .tt{font:600 .8rem "Inter",sans-serif;color:var(--a-mut);letter-spacing:.05em;text-transform:uppercase}
+.a .round .big{font:800 2.6rem/1 "Bricolage Grotesque",sans-serif}
+.a .round .ins{font:500 1.45rem/1.2 "IBM Plex Mono",monospace;color:var(--a-acc)}
+.a .round .res{display:inline-flex;gap:6px;align-items:center;background:var(--a-soft);border-radius:99px;padding:4px 12px;font-weight:600;font-size:.9rem;justify-self:start}
+.a .expl{font-size:.92rem;color:var(--a-mut);margin:4px 0 0}
+.a .vis{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;background:var(--a-card);border-radius:20px;padding:12px}
+.a .vis p{margin:0;font-size:.85rem;color:var(--a-mut)}
+.a .vis b{color:var(--a-ink)}
+.a .next{font-size:.88rem;color:var(--a-mut);padding:0 4px}
+.a .next b{font-family:"IBM Plex Mono",monospace;color:var(--a-ink);font-weight:500}
+.a .acts{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:12px 18px 20px}
+.a .acts span{min-height:60px;border-radius:18px;display:grid;place-items:center;font:800 1.15rem "Bricolage Grotesque",sans-serif}
+.a .acts .prev{background:var(--a-card)}
+.a .acts .done{background:var(--a-acc);color:#fff}
+
+.a .pill.on,.a .hook.on{background:var(--a-acc);color:#fff}
+/* ---- Direction B : Cahier ---- */
+.b{--b-paper:#fbfcff;--b-line:#c9d8f0;--b-line2:#9fb6de;--b-ink:#1d3a8a;--b-red:#c8323c;--b-txt:#1e2433;
+  background-color:var(--b-paper);color:var(--b-txt);font-family:"IBM Plex Sans",sans-serif;
+  background-image:
+    linear-gradient(90deg,transparent 46px,var(--b-red) 46px,var(--b-red) 47.5px,transparent 47.5px),
+    repeating-linear-gradient(0deg,transparent 0 31px,var(--b-line2) 31px 32px),
+    repeating-linear-gradient(0deg,transparent 0 7px,var(--b-line) 7px 8px),
+    repeating-linear-gradient(90deg,transparent 0 31px,var(--b-line) 31px 32px);
+  background-position:0 0,0 6px,0 6px,15px 0}
+.b .hand{font-family:"Caveat",cursive}
+.b .pad{padding:4px 16px 0 58px;display:grid;gap:10px;align-content:start;flex:1}
+.b h3{font:700 2.1rem/1 "Caveat",cursive;color:var(--b-ink);margin:6px 0 0}
+.b h3 u{text-decoration-color:var(--b-red);text-decoration-thickness:2px;text-underline-offset:6px}
+.b .form{display:grid;gap:2px;font-size:.9rem}
+.b .form div{display:flex;gap:8px;align-items:baseline;line-height:32px;height:32px}
+.b .form span{color:#5a6278;min-width:78px}
+.b .form b{font:700 1.45rem "Caveat",cursive;color:var(--b-ink);font-weight:700}
+.b .sketch{margin-left:-8px}
+.b .mat{font-size:.88rem;display:grid;gap:0}
+.b .mat div{line-height:32px;height:32px;display:flex;gap:8px;align-items:center}
+.b .box{width:16px;height:16px;border:1.5px solid var(--b-ink);border-radius:3px;display:grid;place-items:center;color:var(--b-ink);font:700 1rem "Caveat",cursive}
+.b .tabsb{display:flex;gap:14px;padding:0 16px 0 58px;font:700 1.35rem "Caveat",cursive;color:#7a8296}
+.b .tabsb .on{color:var(--b-ink);text-decoration:underline var(--b-red) 2px;text-underline-offset:5px}
+.b .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem}
+.b .leg b{font:600 1rem "IBM Plex Mono",monospace;color:var(--b-ink)}
+.b .rows{font:500 .85rem "IBM Plex Mono",monospace;display:grid}
+.b .rows div{height:32px;line-height:32px;display:flex;gap:8px;align-items:center}
+.b .rows .tk{font:700 1.4rem "Caveat",cursive;color:var(--b-red);width:14px}
+.b .rows .cur{color:var(--b-ink);font-weight:600}
+
+/* ---- Direction C : Galerie ---- */
+.c{--c-bg:#0e2a1d;--c-card:#173a29;--c-ink:#f1f6ee;--c-mut:#a9c3b2;--c-gold:#f0c24b;--c-line:#245039;
+  background:var(--c-bg);color:var(--c-ink);font-family:"Nunito",sans-serif}
+.c .pad{padding:4px 16px 0;display:grid;gap:14px;align-content:start;flex:1}
+.c h3{font:900 1.7rem/1.05 "Nunito",sans-serif;margin:8px 0 0}
+.c .hi{color:var(--c-mut);margin:0;font-size:.95rem}
+.c .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c .card{border-radius:20px;padding:12px;display:grid;gap:6px;color:#16211a;min-height:150px;align-content:end;position:relative}
+.c .card b{font:900 1rem/1.1 "Nunito",sans-serif}
+.c .card small{font-size:.75rem;opacity:.75}
+.c .card svg{position:absolute;top:10px;right:10px}
+.c .soon{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.18);color:#16211a;border-radius:99px;padding:1px 8px;font-size:.65rem;font-weight:700}
+.c .encours{background:var(--c-card);border-radius:20px;padding:14px;display:grid;gap:8px}
+.c .encours .l{display:flex;justify-content:space-between;align-items:baseline}
+.c .bar{height:8px;border-radius:9px;background:var(--c-line);overflow:hidden}
+.c .bar i{display:block;height:100%;width:15%;background:var(--c-gold)}
+.c .nav{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 8px 16px;border-top:1px solid var(--c-line);font-size:.75rem;color:var(--c-mut);text-align:center}
+.c .nav .on{color:var(--c-gold);font-weight:700}
+.c .hero{background:#3f9d55;color:#0c2316;padding:8px 16px 16px;display:grid;grid-template-columns:1fr 88px;gap:8px;align-items:end}
+.c .hero h4{font:900 1.6rem/1 "Nunito",sans-serif;margin:0}
+.c .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.c .chips span{background:rgba(12,35,22,.16);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.c .acc{background:var(--c-card);border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.c .acc small{color:var(--c-mut);font-weight:400;display:block;font-size:.8rem}
+.c .lst{background:var(--c-card);border-radius:16px;overflow:hidden}
+.c .lst div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--c-line);font-size:.88rem}
+.c .lst div:first-child{border-top:0}
+.c .lst .ok{color:var(--c-mut);text-decoration:line-through}
+.c .lst .now{background:rgba(240,194,75,.14);font-weight:700}
+.c .lst em{font-style:normal;color:var(--c-mut);font-size:.78rem}
+.c .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--c-mut)}
+.c .dot.f{background:var(--c-gold);border-color:var(--c-gold)}
+.c .bot{margin:10px 12px 14px;background:var(--c-gold);color:#1b1606;border-radius:20px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.c .bot b{font:900 1rem "Nunito",sans-serif;display:block}
+.c .bot span{font:500 .9rem "IBM Plex Mono",monospace}
+.c .bot i{font-style:normal;background:#1b1606;color:var(--c-gold);border-radius:14px;padding:10px 14px;font-weight:900}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Atelier crochet : nouvelle interface</h1>
+    <p class="sub">Trois directions pour la même appli, montrées avec le même patron (bonnet Link, 8 ans, crochet 4 mm). Choisis-en une, ou prends des morceaux de plusieurs.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Directions">
+    <button role="tab" id="t-a" aria-selected="true" aria-controls="p-a">A · Pas à pas</button>
+    <button role="tab" id="t-b" aria-selected="false" aria-controls="p-b">B · Cahier</button>
+    <button role="tab" id="t-c" aria-selected="false" aria-controls="p-c">C · Galerie</button>
+  </div>
+
+  <!-- ===== A ===== -->
+  <section class="dir" id="p-a" role="tabpanel" aria-labelledby="t-a">
+    <div class="phones">
+      <figure>
+        <div class="phone"><div class="scr a">
+          <div class="status"><span>9:41</span><span>▮▮▮ 98 %</span></div>
+          <div class="top"><span class="ic">‹</span><b>Bonnet Link</b><span class="ic">?</span></div>
+          <div class="body">
+            <div><div class="q">Pour qui ?</div>
+              <div class="pills">
+                <span class="pill">5<small>ans</small></span><span class="pill">6<small>ans</small></span><span class="pill">7<small>ans</small></span><span class="pill on">8<small>ans</small></span><span class="pill">9<small>ans</small></span>
+                <span class="pill">10<small>ans</small></span><span class="pill">11<small>ans</small></span><span class="pill">12<small>ans</small></span><span class="pill">Ado</span><span class="pill">cm</span>
+              </div></div>
+            <div><div class="q">Ton crochet</div>
+              <div class="hooks"><span class="hook">3<small>mm</small></span><span class="hook">3,5<small>mm</small></span><span class="hook on">4<small>mm</small></span><span class="hook">4,5<small>mm</small></span><span class="hook">5<small>mm</small></span></div></div>
+            <div><div class="q">Ton échantillon · 10 cm</div>
+              <div class="steppers"><div class="stp"><i>−</i><b>17<small>mailles</small></b><i>+</i></div><div class="stp"><i>−</i><b>19<small>rangs</small></b><i>+</i></div></div></div>
+            <div><div class="q">Pointe</div>
+              <div class="seg"><span>Courte</span><span style="background:var(--a-soft)">Moyenne</span><span>Longue</span></div></div>
+          </div>
+          <div class="sum">
+            <div class="n"><span>84<small>mailles</small></span><span>61<small>tours</small></span><span>≈ 32 cm<small>de haut</small></span><span>130 m<small>de laine</small></span></div>
+            <div class="go">Commencer</div>
+          </div>
+        </div></div>
+        <figcaption class="cap">Réglages en gros boutons</figcaption>
+      </figure>
+      <figure>
+        <div class="phone"><div class="scr a">
+          <div class="status"><span>9:41</span><span>▮▮▮ 98 %</span></div>
+          <div class="top"><span class="ic">‹</span><b>Tour 9 sur 61</b><span class="ic">☰</span></div>
+          <div class="bar"><i></i></div>
+          <div class="body" style="margin-top:14px">
+            <div class="round">
+              <span class="tt">Tour d'augmentations</span>
+              <span class="big">T9</span>
+              <span class="ins">(1 ms, aug) × 6</span>
+              <p class="expl">Fais 1 maille serrée, puis 2 mailles serrées dans la maille suivante. Recommence 6 fois.</p>
+              <span class="res">→ 18 mailles à la fin</span>
+            </div>
+            <div class="vis">
+              <svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true">
+                <polygon points="48,6 12,112 84,112" fill="#dcebe0"/>
+                <polygon points="48,6 42.7,21.6 53.3,21.6" fill="#1f6f43"/>
+                <line x1="41.6" y1="24.4" x2="54.4" y2="24.4" stroke="#e3b23c" stroke-width="5" stroke-linecap="round"/>
+                <rect x="12" y="112" width="72" height="5" rx="2" fill="#1f6f43" opacity=".35"/>
+              </svg>
+              <p><b>Tu es ici</b>, près de la pointe. Le bonnet s'élargit d'un tour d'augmentations tous les 4 tours.</p>
+            </div>
+            <p class="next">Ensuite : <b>T10 à T12</b> · 1 ms dans chaque maille (18)</p>
+          </div>
+          <div class="acts"><span class="prev">‹</span><span class="done">Tour fait ✓</span></div>
+        </div></div>
+        <figcaption class="cap">Un tour à la fois, expliqué en mots simples</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <h2>A · Pas à pas</h2>
+      <p>On règle avec de gros boutons, puis l'appli guide tour par tour pendant qu'on crochète, le téléphone posé à côté.</p>
+      <ul>
+        <li>Chaque instruction est traduite en phrase, pour un débutant qui ne lit pas encore les abréviations.</li>
+        <li>Un petit dessin montre où on en est sur le bonnet.</li>
+        <li>Le patron complet reste accessible par le menu ☰.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== B ===== -->
+  <section class="dir" id="p-b" role="tabpanel" aria-labelledby="t-b" hidden>
+    <div class="phones">
+      <figure>
+        <div class="phone"><div class="scr b">
+          <div class="status"><span>9:41</span><span>▮▮▮ 98 %</span></div>
+          <div class="pad">
+            <h3><u>Bonnet Link</u></h3>
+            <div class="form">
+              <div><span>Pour</span><b>8 ans · 52 cm</b></div>
+              <div><span>Crochet</span><b>4 mm</b></div>
+              <div><span>Échantillon</span><b>17 m. × 19 rangs</b></div>
+              <div><span>Laine</span><b>≈ 130 m, 2 pelotes</b></div>
+            </div>
+            <svg class="sketch" viewBox="0 0 250 200" width="100%" aria-hidden="true">
+              <path d="M128 14 C120 60 104 120 70 160 L190 160 C164 120 140 60 128 14 Z" fill="none" stroke="#1d3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M70 160 Q130 172 190 160" fill="none" stroke="#1d3a8a" stroke-width="2"/>
+              <path d="M74 146 Q130 156 186 146" fill="none" stroke="#1d3a8a" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <line x1="214" y1="14" x2="214" y2="164" stroke="#c8323c" stroke-width="1.5"/>
+              <path d="M209 22 L214 12 L219 22 M209 156 L214 166 L219 156" fill="none" stroke="#c8323c" stroke-width="1.5"/>
+              <text x="222" y="96" font-family="Caveat" font-size="20" fill="#c8323c" font-weight="700">32</text>
+              <text x="222" y="114" font-family="Caveat" font-size="16" fill="#c8323c">cm</text>
+              <line x1="70" y1="184" x2="190" y2="184" stroke="#c8323c" stroke-width="1.5"/>
+              <path d="M78 179 L68 184 L78 189 M182 179 L192 184 L182 189" fill="none" stroke="#c8323c" stroke-width="1.5"/>
+              <text x="102" y="200" font-family="Caveat" font-size="18" fill="#c8323c" font-weight="700">49 cm de tour</text>
+              <text x="136" y="26" font-family="Caveat" font-size="16" fill="#1d3a8a">← départ ici</text>
+              <text x="12" y="140" font-family="Caveat" font-size="16" fill="#1d3a8a">7 tours</text>
+              <text x="12" y="156" font-family="Caveat" font-size="16" fill="#1d3a8a">droits →</text>
+            </svg>
+            <div class="mat">
+              <div><span class="box">✓</span>Crochet 4 mm</div>
+              <div><span class="box">✓</span>Laine verte DK</div>
+              <div><span class="box"></span>Carré d'essai 12 × 12 cm</div>
+            </div>
+          </div>
+        </div></div>
+        <figcaption class="cap">La fiche, avec un croquis coté</figcaption>
+      </figure>
+      <figure>
+        <div class="phone"><div class="scr b">
+          <div class="status"><span>9:41</span><span>▮▮▮ 98 %</span></div>
+          <div class="tabsb"><span>Fiche</span><span>Écrit</span><span class="on">Schéma</span></div>
+          <div class="pad">
+            <div class="leg"><span><b>×</b> ms</span><span><b>V</b> aug</span><span><b>○</b> cercle magique</span></div>
+            <p class="hand" style="margin:0;font-size:1.2rem;color:var(--b-ink);line-height:1.1">Un sixième du bonnet : à faire 6 fois par tour</p>
+            <svg id="schema" viewBox="0 0 250 318" width="100%" aria-label="Schéma en symboles des tours 1 à 17"></svg>
+          </div>
+        </div></div>
+        <figcaption class="cap">Le schéma en symboles de crochet</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <h2>B · Cahier</h2>
+      <p>La fiche ressemble à un cahier d'écolier : on la remplit à l'encre bleue, avec les cotes au stylo rouge.</p>
+      <ul>
+        <li>Un croquis du bonnet avec ses mesures montre tout de suite à quoi s'attendre.</li>
+        <li>Un onglet Schéma dessine le patron en symboles de crochet (× pour la maille serrée, V pour l'augmentation), pour apprendre à les lire.</li>
+        <li>Les réglages s'écrivent sur la fiche comme un formulaire rempli à la main.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== C ===== -->
+  <section class="dir" id="p-c" role="tabpanel" aria-labelledby="t-c" hidden>
+    <div class="phones">
+      <figure>
+        <div class="phone"><div class="scr c">
+          <div class="status"><span>9:41</span><span>▮▮▮ 98 %</span></div>
+          <div class="pad">
+            <div><h3>Atelier crochet</h3><p class="hi">Que crochète-t-on aujourd'hui ?</p></div>
+            <div class="encours">
+              <div class="l"><b>Bonnet Link · 8 ans</b><span style="color:var(--c-gold);font-weight:900">T9 / 61</span></div>
+              <div class="bar"><i></i></div>
+              <span style="color:var(--c-mut);font-size:.85rem">Reprendre au tour 9 →</span>
+            </div>
+            <div class="grid">
+              <div class="card" style="background:#5cbf6e">
+                <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><path d="M30 2 C26 20 16 40 6 54 L50 54 C44 40 36 22 30 2Z" fill="#1e7a37"/><rect x="5" y="52" width="46" height="8" rx="4" fill="#145a28"/></svg>
+                <b>Bonnet Link</b><small>Débutant · 61 tours</small></div>
+              <div class="card" style="background:#f29c5c">
+                <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><circle cx="28" cy="10" r="8" fill="#fff4e6"/><path d="M6 50 C6 26 16 16 28 16 C40 16 50 26 50 50Z" fill="#c25e1c"/><rect x="4" y="46" width="48" height="12" rx="5" fill="#9c4512"/></svg>
+                <b>Bonnet rond</b><small>Débutant · 35 tours</small></div>
+              <div class="card" style="background:#7fb3e8">
+                <span class="soon">Bientôt</span>
+                <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><rect x="18" y="4" width="18" height="56" rx="4" fill="#2f6fb3"/><rect x="18" y="16" width="18" height="6" fill="#d9ebff"/><rect x="18" y="38" width="18" height="6" fill="#d9ebff"/></svg>
+                <b>Écharpe</b><small>Débutant</small></div>
+              <div class="card" style="background:#ef93b5">
+                <span class="soon">Bientôt</span>
+                <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><rect x="8" y="10" width="40" height="40" rx="4" fill="#b8336a"/><rect x="16" y="18" width="24" height="24" rx="3" fill="#ffe08a"/><rect x="23" y="25" width="10" height="10" rx="2" fill="#5cbf6e"/></svg>
+                <b>Carré de grand-mère</b><small>Facile</small></div>
+            </div>
+          </div>
+          <div class="nav"><span class="on">● Patrons</span><span>En cours</span><span>Aide</span></div>
+        </div></div>
+        <figcaption class="cap">L'accueil : les patrons en cartes</figcaption>
+      </figure>
+      <figure>
+        <div class="phone"><div class="scr c">
+          <div class="hero">
+            <div>
+              <div class="status" style="padding:6px 0 10px;color:#0c2316"><span>9:41</span></div>
+              <h4>Bonnet Link</h4>
+              <div class="chips"><span>8 ans</span><span>4 mm</span><span>84 mailles</span><span>130 m</span></div>
+            </div>
+            <svg width="88" height="100" viewBox="0 0 56 64" aria-hidden="true"><path d="M30 2 C26 20 16 40 6 54 L50 54 C44 40 36 22 30 2Z" fill="#1e7a37"/><rect x="5" y="52" width="46" height="8" rx="4" fill="#145a28"/></svg>
+          </div>
+          <div class="pad" style="padding-top:12px;gap:10px">
+            <div class="acc"><span>Réglages<small>8 ans · 4 mm · pointe moyenne</small></span><span>Modifier</span></div>
+            <div class="acc"><span>Matériel et échantillon<small>3 éléments</small></span><span>⌄</span></div>
+            <div class="lst">
+              <div class="ok"><span class="dot f"></span><span>T5 · (aug) × 6</span><em>12</em></div>
+              <div class="ok"><span class="dot f"></span><span>T6 à T8 · ms</span><em>12</em></div>
+              <div class="now"><span class="dot"></span><span>T9 · (1 ms, aug) × 6</span><em>18</em></div>
+              <div><span class="dot"></span><span>T10 à T12 · ms</span><em>18</em></div>
+              <div><span class="dot"></span><span>T13 · (2 ms, aug) × 6</span><em>24</em></div>
+            </div>
+          </div>
+          <div class="bot"><div><b>Tour 9</b><span>(1 ms, aug) × 6</span></div><i>Fait</i></div>
+        </div></div>
+        <figcaption class="cap">La fiche, avec le tour en cours en bas</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <h2>C · Galerie</h2>
+      <p>Une vraie appli de patrons : l'accueil montre les modèles en cartes illustrées et le projet en cours.</p>
+      <ul>
+        <li>Prête pour beaucoup de patrons : écharpe, carré de grand-mère, amigurumis…</li>
+        <li>Fiche en sections repliables. Le tour en cours reste en bas de l'écran, avec un bouton « Fait ».</li>
+        <li>Ambiance vert forêt et or, qui rappelle Hyrule sans copier le jeu.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+// Onglets
+const tabs=[...document.querySelectorAll('[role=tab]')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+}));
+
+// Schéma en symboles (direction B) : un sixième du bonnet, tours 1 à 17, calculé comme dans l'appli (pointe moyenne)
+(function(){
+  const svg=document.getElementById('schema'); if(!svg) return;
+  const rows=[]; // de bas (T1) en haut
+  for(let t=1;t<=17;t++){
+    const bloc=Math.ceil(t/4), inc=(t>1 && (t-1)%4===0), m=bloc; // m = mailles par sixième
+    const sym=inc?Array(m-1).fill('×').concat('V'):Array(m).fill('×');
+    rows.push({t,sym,inc,first:t===1});
+  }
+  const ink='#1d3a8a', red='#c8323c', h=16, y0=296;
+  let out='';
+  rows.forEach((r,i)=>{
+    const y=y0-i*h, w=r.sym.length*18, x0=150-w/2;
+    out+=`<text x="8" y="${y}" font-family="IBM Plex Mono" font-size="10" fill="${r.inc?red:'#7a8296'}">T${r.t}</text>`;
+    r.sym.forEach((s,j)=>{
+      const x=x0+j*18+9;
+      out+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="IBM Plex Mono" font-size="${s==='V'?15:14}" font-weight="600" fill="${s==='V'?red:ink}">${s}</text>`;
+    });
+    if(r.first) out+=`<circle cx="150" cy="${y+10}" r="5" fill="none" stroke="${ink}" stroke-width="1.5"/>`;
+    if(r.t===9) out+=`<text x="${x0+r.sym.length*18+6}" y="${y}" font-family="Caveat" font-size="15" fill="${ink}" font-weight="700">← tu es ici</text>`;
+  });
+  svg.innerHTML=out;
+})();
+</script>

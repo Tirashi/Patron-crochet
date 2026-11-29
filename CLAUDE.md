@@ -41,3 +41,4 @@
 
 ## En cours / à vérifier
 - **Version 1** (29/11) : bonnet Link et bonnet rond, en ligne ; à essayer sur le téléphone (affichage, installation, hors ligne). Prochaines idées dans [`IDEES.md`](IDEES.md).
+- **Nouvelle interface** (29/11) : [maquette 1](https://claude.ai/artifact/P9hP5qLtUBiyEPbskhCbE5) (`maquettes/maquette-1-interface.html`), directions A Pas à pas, B Cahier, C Galerie ; en attente du choix de l'utilisateur.
