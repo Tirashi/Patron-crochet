@@ -699,7 +699,9 @@ function vueImporter(){
   montrerNav(null);
   app.innerHTML=`
     <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>Importer un patron</b></div>
-    <p class="mut">Colle ici le texte que Claude t'a préparé à partir de tes photos. Le patron reste sur ce téléphone.</p>
+    <p class="mut">Choisis le fichier que Claude t'a préparé à partir de tes photos (reçu par e-mail, WhatsApp, Drive…), ou colle son texte. Le patron reste sur ce téléphone.</p>
+    <label class="go2" style="cursor:pointer">Choisir un fichier<input type="file" id="imp-fichier" accept=".txt,text/plain" hidden></label>
+    <p class="hint" id="imp-msg" role="status"></p>
     <textarea id="imp-texte" placeholder="PATRON …" aria-label="Texte du patron">${esc(texteImport)}</textarea>
     <div id="imp-apercu" style="display:grid;gap:12px"></div>`;
   majApercu();
@@ -926,6 +928,11 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{ if(e.target.id==="imp-texte") majApercu(); });
 document.addEventListener("change",e=>{
+  if(e.target.id==="imp-fichier"){ const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ $("#imp-texte").value=String(r.result); $("#imp-msg").textContent=`Fichier « ${f.name} » lu.`; majApercu(); };
+    r.onerror=()=>{ $("#imp-msg").textContent="Impossible de lire ce fichier. Essaie de copier son texte et de le coller ci-dessous."; };
+    r.readAsText(f,"utf-8"); return; }
   const c=e.target.dataset&&e.target.dataset.coche; if(c===undefined) return;
   const p=trouverProjet(app.dataset.projet); if(!p) return;
   const k=+c, set=new Set(p.coches); e.target.checked?set.add(k):set.delete(k); p.coches=[...set];

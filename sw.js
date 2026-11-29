@@ -1,5 +1,5 @@
 // Service worker : le site marche hors ligne. Changer VERSION à chaque modification d'un fichier.
-const VERSION = "crochet-v4";
+const VERSION = "crochet-v5";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icone.svg", "icone-192.png", "icone-512.png"];
 
 self.addEventListener("install", e => {
