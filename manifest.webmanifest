@@ -1,0 +1,16 @@
+{
+  "name": "Atelier crochet",
+  "short_name": "Crochet",
+  "description": "Générateur de patrons de crochet adaptés à la taille, au crochet et à l'échantillon.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5ef",
+  "theme_color": "#2c7a3e",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

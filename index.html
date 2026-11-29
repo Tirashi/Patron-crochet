@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2c7a3e">
+<title>Atelier crochet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Mise en page : colonne de réglages à gauche, patron à droite ; une seule colonne sur téléphone. */
+:root{
+  --bg:#f1f5ef; --surface:#ffffff; --fg:#1a2a1d; --muted:#586a5c; --line:#d3ded1;
+  --accent:#2c7a3e; --accent-ink:#ffffff; --accent-soft:#dcebd8; --warn:#8a5a00; --warn-soft:#f6ead0;
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111912; --surface:#1a251c; --fg:#e5efe4; --muted:#9db3a1; --line:#2c3c30;
+    --accent:#6fcf82; --accent-ink:#0d1a10; --accent-soft:#213a27; --warn:#e8c06a; --warn-soft:#3a3018;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111912; --surface:#1a251c; --fg:#e5efe4; --muted:#9db3a1; --line:#2c3c30;
+  --accent:#6fcf82; --accent-ink:#0d1a10; --accent-soft:#213a27; --warn:#e8c06a; --warn-soft:#3a3018;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font-body);
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:24px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1rem;font-weight:600}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.layout{display:grid;gap:24px;align-items:start}
+@media(min-width:880px){.layout{grid-template-columns:320px minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field>.lbl{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+select,input[type=number]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible,.seg input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:grid;place-items:center;min-height:44px;padding:0 8px;text-align:center;font-size:.9rem;cursor:pointer;font-weight:500;border-left:1px solid var(--line)}
+.seg label:first-of-type{border-left:0}
+.seg input:checked+label{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:0}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.chip{background:var(--accent-soft);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.chip b{font-family:var(--font-display);font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.chip span{font-size:.8rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.card ul,.card ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.abbr{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:.95rem}
+.abbr dt{font-family:var(--font-mono);font-weight:500}
+.abbr dd{margin:0;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.bar{flex:1 1 140px;height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;font-size:.9rem;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.steps li{border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;min-height:52px}
+.step input{width:22px;height:22px;accent-color:var(--accent);margin:0}
+.step .t{font-family:var(--font-mono);font-weight:500;color:var(--accent)}
+.step .x{font-family:var(--font-mono);font-size:.95rem;overflow-wrap:anywhere}
+.step .n{font-family:var(--font-mono);font-size:.85rem;color:var(--muted);background:var(--bg);border-radius:99px;padding:2px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.step:has(input:checked){background:var(--accent-soft)}
+.step:has(input:checked) .x{color:var(--muted);text-decoration:line-through}
+.sep{background:var(--bg);padding:6px 14px;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+textarea{width:100%;min-height:160px;font:.85rem var(--font-mono);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Atelier crochet</h1>
+    <p class="sub">Choisis l'âge ou le tour de tête, ton crochet et ton échantillon : le patron se recalcule, tour par tour.</p>
+  </header>
+
+  <div class="layout">
+    <form class="panel" id="reglages" onsubmit="return false" aria-label="Réglages du patron">
+      <div class="field" id="f-pat">
+        <label for="pat">Patron</label>
+        <select id="pat"></select>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Taille de la tête</span>
+        <div class="seg" role="radiogroup" aria-label="Façon de donner la taille">
+          <input type="radio" name="mode" id="mode-age" value="age"><label for="mode-age">Par âge</label>
+          <input type="radio" name="mode" id="mode-head" value="head"><label for="mode-head">Tour de tête</label>
+        </div>
+      </div>
+      <div class="field" id="f-age">
+        <label for="age">Âge</label>
+        <select id="age"></select>
+      </div>
+      <div class="field" id="f-head" hidden>
+        <label for="head">Tour de tête (cm)</label>
+        <input type="number" id="head" min="40" max="68" step="0.5" inputmode="decimal">
+        <p class="hint">Mesure au-dessus des sourcils et des oreilles, ruban à plat.</p>
+      </div>
+
+      <div class="field">
+        <label for="ease">Ajustement</label>
+        <select id="ease">
+          <option value="-2">Bien ajusté (−2 cm)</option>
+          <option value="-1">Normal (−1 cm)</option>
+          <option value="1">Ample (+1 cm)</option>
+        </select>
+      </div>
+
+      <div class="field" id="f-pointe">
+        <label for="pointe">Longueur de la pointe</label>
+        <select id="pointe">
+          <option value="3">Courte</option>
+          <option value="4">Moyenne</option>
+          <option value="5">Longue</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="hook">Crochet</label>
+        <select id="hook"></select>
+      </div>
+      <div class="field">
+        <span class="lbl">Échantillon pour 10 cm</span>
+        <div class="row2">
+          <div class="field"><label for="st" style="text-transform:none;letter-spacing:0">mailles</label><input type="number" id="st" min="8" max="30" step="0.5" inputmode="decimal"></div>
+          <div class="field"><label for="rows" style="text-transform:none;letter-spacing:0">rangs</label><input type="number" id="rows" min="8" max="35" step="0.5" inputmode="decimal"></div>
+        </div>
+        <p class="hint">Prérempli d'après le crochet. Remplace par ce que tu mesures sur ton carré de 12 × 12 cm.</p>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Ta pelote</span>
+        <div class="row2">
+          <div class="field"><label for="ballg" style="text-transform:none;letter-spacing:0">grammes</label><input type="number" id="ballg" min="10" max="500" step="5" inputmode="numeric"></div>
+          <div class="field"><label for="ballm" style="text-transform:none;letter-spacing:0">mètres</label><input type="number" id="ballm" min="20" max="1000" step="5" inputmode="numeric"></div>
+        </div>
+      </div>
+    </form>
+
+    <main id="out" style="display:grid;gap:20px;min-width:0"></main>
+  </div>
+</div>
+
+<script>
+/* ===== Logique pure (testée hors navigateur) ===== */
+const HOOKS = { // crochet (mm) : [mailles/10 cm, rangs/10 cm, laine indicative]
+  "2.5":[23,26,"fine (catégorie 2)"], "3":[21,23,"fine à DK (catégories 2-3)"],
+  "3.5":[19,21,"DK (catégorie 3)"], "4":[17,19,"DK ou worsted (catégories 3-4)"],
+  "4.5":[16,17.5,"worsted (catégorie 4)"], "5":[14.5,16.5,"worsted à aran (catégorie 4)"],
+  "5.5":[13.5,15,"aran (catégories 4-5)"], "6":[12.5,14,"aran (catégorie 5)"]
+};
+const AGES = [["3 ans",49],["4 ans",50],["5 ans",50.5],["6 ans",51],["7 ans",51.5],["8 ans",52],["9 ans",52.5],
+  ["10 ans",53],["11 ans",53.5],["12 ans",54],["Ado",55],["Adulte",57],["Adulte (grande tête)",59]];
+const CM_PER_ST = 6.5; // longueur de fil par maille serrée, en multiple de sa largeur
+
+function incText(prev){ const m = prev/6; return m===1 ? "(aug) × 6" : "("+(m-1)+" ms, aug) × 6"; }
+
+function genLink(p){
+  const M=p.N/6, k=p.k, lines=[]; let r=1, stitches=6;
+  lines.push({t:"T1", x:"6 ms dans un cercle magique", n:6, sec:"La pointe et le cône"});
+  for(let j=1;j<=M;j++){
+    const n=6*j;
+    if(j>1){ r++; lines.push({t:"T"+r, x:incText(n-6), n, inc:true}); stitches+=n; }
+    const q = j<M ? k-1 : p.band;
+    if(q>0){
+      const a=r+1,b=r+q; r=b; stitches+=q*n;
+      lines.push({t:q>1?"T"+a+" à T"+b:"T"+a, x:"1 ms dans chaque maille", n,
+        sec: j===M ? "Le bas du bonnet" : undefined});
+    } else if(j===M){ lines[lines.length-1].sec="Le bas du bonnet"; }
+  }
+  r++; stitches+=p.N;
+  lines.push({t:"T"+r, x:"1 mc dans chaque maille, puis coupe le fil (15 cm)", n:p.N, fin:true});
+  return {lines, rounds:r, stitches};
+}
+
+function genBeanie(p){
+  const M=p.N/6, lines=[]; let r=1, stitches=6;
+  lines.push({t:"T1", x:"6 ms dans un cercle magique", n:6, sec:"Le dessus (disque plat)"});
+  for(let t=2;t<=M;t++){ r++; const n=6*t; lines.push({t:"T"+r, x:incText(n-6), n, inc:true}); stitches+=n; }
+  const plain=Math.max(1,p.totalRows-M);
+  lines.push({t:plain>1?"T"+(r+1)+" à T"+(r+plain):"T"+(r+1), x:"1 ms dans chaque maille", n:p.N, sec:"Le tour de tête"});
+  stitches+=plain*p.N; r+=plain; r++; stitches+=p.N;
+  lines.push({t:"T"+r, x:"1 mc dans chaque maille, puis coupe le fil (15 cm)", n:p.N, fin:true});
+  return {lines, rounds:r, stitches};
+}
+
+const PATTERNS = {
+  link:{ nom:"Bonnet Link (Zelda)", pointe:true, gen:genLink,
+    resume:"Bonnet pointu et souple, travaillé en spirale depuis la pointe." },
+  rond:{ nom:"Bonnet rond classique", pointe:false, gen:genBeanie,
+    resume:"Bonnet simple : un disque plat, puis un tour de tête droit." }
+};
+
+function compute(s){
+  const pat=PATTERNS[s.pat];
+  const head = s.mode==="age" ? AGES.find(a=>a[0]===s.age)[1] : s.head;
+  const target = head + s.ease;
+  const N = Math.max(36, Math.round(target*s.st/10/6)*6);
+  const circ = N*10/s.st;
+  const k = +s.pointe;
+  let res, band=0, totalRows=0;
+  if(s.pat==="link"){
+    band = Math.max(3, Math.round(3.8*s.rows/10));
+    res = genLink({N,k,band});
+  } else {
+    totalRows = Math.round(head*0.34*s.rows/10);
+    res = genBeanie({N,totalRows});
+  }
+  const height = res.rounds*10/s.rows;
+  const cmFil = 10/s.st*CM_PER_ST;
+  const metres = Math.ceil(res.stitches*cmFil*1.12/100/5)*5;
+  const balls = Math.ceil(metres/s.ballm);
+  const grams = Math.round(metres/s.ballm*s.ballg/5)*5;
+  const alt = [N-6,N+6].map(n=>({n,circ:n*10/s.st}));
+  return {pat,head,target,N,circ,k,band,res,height,metres,balls,grams,alt};
+}
+if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS};
+</script>
+
+<script>
+/* ===== Interface ===== */
+const $=s=>document.querySelector(s);
+const fmt=(x,d=1)=>(+x).toFixed(d).replace(".",",");
+const DEF={pat:"link",mode:"age",age:"8 ans",head:52,ease:-1,hook:"4",st:17,rows:19,pointe:"4",ballg:50,ballm:120};
+let S=Object.assign({},DEF);
+try{ const v=JSON.parse(localStorage.getItem("crochet-reglages")||"null"); if(v&&typeof v==="object") S=Object.assign(S,v); }catch(e){}
+if(!PATTERNS[S.pat]) S.pat="link";
+if(!AGES.some(a=>a[0]===S.age)) S.age=DEF.age;
+S.ease=+S.ease; S.pointe=String(S.pointe);
+
+let progress={};
+try{ progress=JSON.parse(localStorage.getItem("crochet-avancement")||"{}")||{}; }catch(e){}
+function saveS(){ try{localStorage.setItem("crochet-reglages",JSON.stringify(S));}catch(e){} }
+function saveP(){ try{localStorage.setItem("crochet-avancement",JSON.stringify(progress));}catch(e){} }
+
+/* Remplissage des listes */
+$("#pat").innerHTML=Object.entries(PATTERNS).map(([id,p])=>`<option value="${id}">${p.nom}</option>`).join("");
+$("#age").innerHTML=AGES.map(a=>`<option>${a[0]}</option>`).join("");
+$("#hook").innerHTML=Object.keys(HOOKS).map(h=>`<option value="${h}">${h.replace(".",",")} mm</option>`).join("");
+
+function syncForm(){
+  $("#pat").value=S.pat; $("#mode-age").checked=S.mode==="age"; $("#mode-head").checked=S.mode==="head";
+  $("#age").value=S.age; $("#head").value=S.head; $("#ease").value=String(S.ease);
+  $("#pointe").value=S.pointe; $("#hook").value=S.hook; $("#st").value=S.st; $("#rows").value=S.rows;
+  $("#ballg").value=S.ballg; $("#ballm").value=S.ballm;
+  $("#f-age").hidden=S.mode!=="age"; $("#f-head").hidden=S.mode!=="head";
+  $("#f-pointe").hidden=!PATTERNS[S.pat].pointe;
+}
+
+function sig(c){ return [S.pat,c.N,c.k,c.band,c.res.rounds].join("|"); }
+
+function toText(c){
+  const L=[PATTERNS[S.pat].nom.toUpperCase(),
+    `Tour de tête ${fmt(c.head)} cm, ${c.N} mailles au plus large (≈ ${fmt(c.circ)} cm)`,
+    `Crochet ${S.hook.replace(".",",")} mm, échantillon ${fmt(S.st)} mailles et ${fmt(S.rows)} rangs pour 10 cm`,
+    `Laine : environ ${c.metres} m (${c.balls} pelote${c.balls>1?"s":""})`,"",
+    "Abréviations : ml = maille en l'air, ms = maille serrée, aug = 2 ms dans la même maille, mc = maille coulée",
+    "Travail en spirale, sans joindre les tours.",""];
+  c.res.lines.forEach(l=>{ if(l.sec) L.push("— "+l.sec+" —"); L.push(`${l.t} : ${l.x} (${l.n})`); });
+  return L.join("\n");
+}
+
+function render(){
+  const c=compute(S), P=PATTERNS[S.pat], key=sig(c);
+  const done=new Set(progress[key]||[]);
+  const total=c.res.lines.length;
+  const diff=c.circ-c.head;
+  const hookInfo=HOOKS[S.hook];
+  const link=S.pat==="link";
+
+  const steps=c.res.lines.map((l,i)=>{
+    const sec=l.sec?`<li class="sep">${l.sec}</li>`:"";
+    return sec+`<li><label class="step"><input type="checkbox" data-i="${i}" ${done.has(i)?"checked":""}>
+      <span class="x"><span class="t">${l.t}</span> : ${l.x}</span><span class="n">${l.n} m.</span></label></li>`;
+  }).join("");
+
+  const altTxt=c.alt.map(a=>`${a.n} mailles (≈ ${fmt(a.circ)} cm)`).join(" ou ");
+  const warn = Math.abs(diff)>2.5 ? `<p class="note">Avec ton échantillon, le plus proche est ${c.N} mailles, soit ${fmt(c.circ)} cm. C'est ${fmt(Math.abs(diff))} cm ${diff>0?"de plus":"de moins"} que visé. Tu peux changer l'ajustement.</p>` : "";
+
+  const finitions = link ? `
+    <ol>
+      <li>Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.</li>
+      <li>Pour que la pointe retombe sur le côté comme dans le jeu, pose le bonnet sur une tête (ou un bol) et couds la pointe contre le côté avec 2 ou 3 points discrets.</li>
+      <li>Pour une pointe plus ferme, glisse un peu de bourre dans les 10 derniers centimètres.</li>
+    </ol>` : `
+    <ol>
+      <li>Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.</li>
+      <li>Option : un pompon au sommet, ou un revers en repliant les 4 derniers centimètres.</li>
+    </ol>`;
+
+  const conseils = link ? `
+    <ul>
+      <li>Les premiers tours (6 mailles) sont les plus délicats. Serre bien le cercle et garde ton marqueur dans la première maille du tour.</li>
+      <li>Les augmentations tombent toujours au même endroit et forment de petits angles. C'est normal, ça s'atténue au porté.</li>
+      <li>Essaie le bonnet sur la tête quand tu approches de la taille finale. Trop large ou trop étroit : ajoute ou enlève un tour simple, ou change l'ajustement.</li>
+    </ul>` : `
+    <ul>
+      <li>Si le disque ondule, tu as trop augmenté : défais un tour et vérifie le nombre de mailles. S'il forme un bol, il n'y a pas assez d'augmentations.</li>
+      <li>Essaie le bonnet sur la tête avant le dernier tour. Il doit couvrir les oreilles.</li>
+    </ul>`;
+
+  $("#out").innerHTML=`
+    <section>
+      <h2>${P.nom}</h2>
+      <p class="sub">${P.resume} Travail en spirale : pose un marqueur dans la première maille du tour et déplace-le à chaque tour.</p>
+    </section>
+
+    <div class="chips">
+      <div class="chip"><b>${c.N}</b><span>mailles au plus large (≈ ${fmt(c.circ)} cm)</span></div>
+      <div class="chip"><b>${c.res.rounds}</b><span>tours</span></div>
+      <div class="chip"><b>≈ ${fmt(c.height,0)} cm</b><span>hauteur finie</span></div>
+      <div class="chip"><b>≈ ${c.metres} m</b><span>soit ${c.balls} pelote${c.balls>1?"s":""} de ${S.ballg} g (≈ ${c.grams} g)</span></div>
+    </div>
+    ${warn}
+
+    <section class="card">
+      <h3>Matériel</h3>
+      <ul>
+        <li><b>Crochet</b> de ${S.hook.replace(".",",")} mm.</li>
+        <li><b>Laine</b> ${link?"verte":"de la couleur de ton choix"}, ${hookInfo[2]}. Environ ${c.metres} m (marge de 12 % comprise), ${c.balls} pelote${c.balls>1?"s":""} de ${S.ballg} g / ${S.ballm} m.</li>
+        <li>Un marqueur de maille, une aiguille à laine, des ciseaux, un mètre ruban.</li>
+      </ul>
+      <h3>Échantillon à faire avant de commencer</h3>
+      <p style="margin:0">Crochette un carré de ms de 12 × 12 cm, puis mesure 10 cm au milieu : il doit y avoir <b>${fmt(S.st)} mailles</b> et <b>${fmt(S.rows)} rangs</b>. Si tu en as plus, tu serres trop (prends un crochet plus gros). Si tu en as moins, tu es trop lâche (prends-en un plus petit). Sinon, corrige les deux nombres à gauche et le patron se recalcule.</p>
+      <p class="hint">Autres tailles possibles avec cet échantillon : ${altTxt}.</p>
+    </section>
+
+    <section class="card">
+      <h3>Abréviations</h3>
+      <dl class="abbr">
+        <dt>ml</dt><dd>maille en l'air</dd>
+        <dt>ms</dt><dd>maille serrée</dd>
+        <dt>aug</dt><dd>augmentation : 2 ms dans la même maille</dd>
+        <dt>mc</dt><dd>maille coulée</dd>
+        <dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd>
+        <dt>(48)</dt><dd>nombre de mailles à la fin du tour</dd>
+      </dl>
+      ${link?`<p class="hint">Départ plus facile qu'un cercle magique : fais 2 ml, puis 6 ms dans la première ml.</p>`:""}
+    </section>
+
+    <section class="card">
+      <div class="prog">
+        <h3>Le patron, tour par tour</h3>
+        <div class="btns">
+          <button type="button" id="copier" class="primary">Copier le patron</button>
+          <button type="button" id="raz">Tout décocher</button>
+        </div>
+      </div>
+      <div class="prog"><div class="bar" aria-hidden="true"><i id="barre"></i></div><span id="avance" class="hint"></span></div>
+      <ol class="steps">${steps}</ol>
+      <p class="hint" id="copie-msg" role="status"></p>
+      <textarea id="copie-zone" readonly hidden aria-label="Texte du patron"></textarea>
+    </section>
+
+    <section class="card"><h3>Finitions</h3>${finitions}</section>
+    <section class="card"><h3>Conseils pour débutant</h3>${conseils}</section>
+  `;
+
+  const maj=()=>{
+    const n=(progress[key]||[]).length;
+    $("#avance").textContent=`${n} étape${n>1?"s":""} sur ${total}`;
+    $("#barre").style.width=(100*n/total)+"%";
+  };
+  maj();
+
+  $("#out").querySelector(".steps").addEventListener("change",e=>{
+    const i=+e.target.dataset.i; const set=new Set(progress[key]||[]);
+    e.target.checked?set.add(i):set.delete(i);
+    progress[key]=[...set]; saveP(); maj();
+  });
+  $("#raz").onclick=()=>{ progress[key]=[]; saveP(); render(); };
+  $("#copier").onclick=async()=>{
+    const txt=toText(c), msg=$("#copie-msg"), zone=$("#copie-zone");
+    try{ await navigator.clipboard.writeText(txt); msg.textContent="Patron copié. Tu peux le coller dans tes notes ou un message."; zone.hidden=true; }
+    catch(e){ msg.textContent="La copie automatique est bloquée ici. Sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
+  };
+}
+
+/* Réactions aux réglages */
+function lire(){
+  S.pat=$("#pat").value; S.mode=$("#mode-head").checked?"head":"age"; S.age=$("#age").value;
+  const h=parseFloat($("#head").value); if(h>=40&&h<=68) S.head=h;
+  S.ease=+$("#ease").value; S.pointe=$("#pointe").value;
+  const st=parseFloat($("#st").value), rw=parseFloat($("#rows").value);
+  if(st>=8&&st<=30) S.st=st; if(rw>=8&&rw<=35) S.rows=rw;
+  const bg=parseFloat($("#ballg").value), bm=parseFloat($("#ballm").value);
+  if(bg>0) S.ballg=bg; if(bm>0) S.ballm=bm;
+}
+$("#reglages").addEventListener("input",e=>{
+  if(e.target.id==="hook"){ S.hook=e.target.value; [S.st,S.rows]=HOOKS[S.hook]; }
+  else lire();
+  saveS();
+  if(e.target.id==="hook") syncForm();
+  else { $("#f-age").hidden=S.mode!=="age"; $("#f-head").hidden=S.mode!=="head"; $("#f-pointe").hidden=!PATTERNS[S.pat].pointe; }
+  render();
+});
+syncForm(); render();
+</script>
+<script>
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
