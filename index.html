@@ -75,6 +75,7 @@ h2{font:900 1.2rem/1.2 var(--font);margin:0}
 /* Barre du haut */
 .top{display:flex;align-items:center;gap:10px}
 .top b{font:900 1.15rem/1.2 var(--font);flex:1;min-width:0}
+.pat{background:var(--card);border-radius:99px;min-height:40px;padding:0 14px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:6px;flex:none}
 .ic{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:1.35rem;line-height:1;flex:none}
 
 /* Réglages (A) */
@@ -275,7 +276,8 @@ function propre(r){
 let reg=propre(store.get("crochet-reglages",{}));
 let projets=store.get("crochet-projets",[]);
 if(!Array.isArray(projets)) projets=[];
-projets=projets.filter(p=>p&&p.id&&p.reg).map(p=>({...p,reg:propre(p.reg),etape:+p.etape||0}));
+projets=projets.filter(p=>p&&p.id&&p.reg).map(p=>({...p,reg:propre(p.reg),etape:+p.etape||0}))
+  .filter(p=>p.etape<=compute(p.reg).res.rounds+1); // un ouvrage terminé disparaît
 const saveReg=()=>store.set("crochet-reglages",reg);
 const saveProjets=()=>store.set("crochet-projets",projets);
 
@@ -487,13 +489,13 @@ function vueProjet(p){
   } else {
     titre="Terminé"; bouton="Retour aux patrons";
     corps=`<section class="round"><span class="tt">${PATTERNS[p.reg.pat].nom} · ${pourQui(p.reg)}</span><span class="big" style="font-size:2rem">Bravo !</span>
-      <p class="expl">Le bonnet est terminé. Il reste dans « En cours » : tu peux le supprimer ou le garder comme souvenir de tes réglages.</p></section>`;
+      <p class="expl">Le bonnet est terminé. Il a été retiré de « En cours ».</p></section>`;
   }
   app.innerHTML=`
-    <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>${titre}</b><button class="ic" id="menu" aria-label="Patron complet">☰</button></div>
+    <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>${titre}</b><button class="pat" id="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Patron</button></div>
     <div class="bar"><i style="width:${100*Math.min(s,R)/R}%"></i></div>
     ${corps}
-    <div class="acts ${s>0?"":"seul"}">${s>0?`<button class="prev" id="prev" aria-label="Étape précédente">‹</button>`:""}<button class="done" id="next">${bouton}</button></div>`;
+    <div class="acts ${s>0&&s<=R+1?"":"seul"}">${s>0&&s<=R+1?`<button class="prev" id="prev" aria-label="Étape précédente">‹</button>`:""}<button class="done" id="next">${bouton}</button></div>`;
   app.dataset.projet=p.id;
 }
 
@@ -569,8 +571,11 @@ document.addEventListener("click",async e=>{
     projets.push(p); saveProjets(); location.hash="projet-"+p.id; return;
   }
   // Pas à pas
-  if(b.id==="next"){ const p=projetCourant(); if(!p) return; const R=compute(p.reg).res.rounds;
-    if(p.etape>R+1){ location.hash=""; return; } bouger(p,1); return; }
+  if(b.id==="next"){ const p=projetCourant(); if(!p){ location.hash=""; return; } const R=compute(p.reg).res.rounds;
+    if(p.etape>=R+1){ // ouvrage terminé : on le retire de la liste, puis on montre « Bravo »
+      projets=projets.filter(x=>x.id!==p.id); saveProjets();
+      vueProjet({...p,etape:R+2}); app.dataset.projet=""; window.scrollTo(0,0); return; }
+    bouger(p,1); return; }
   if(b.id==="prev"){ const p=projetCourant(); if(p) bouger(p,-1); return; }
   if(b.id==="menu"){ const p=projetCourant(); if(p) ouvrirFeuille(p); return; }
   if(b.id==="fermer"){ fermerFeuille(); return; }
