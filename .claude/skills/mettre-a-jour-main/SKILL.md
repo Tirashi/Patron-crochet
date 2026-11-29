@@ -11,7 +11,7 @@ Seulement quand l'utilisateur le demande (« mets à jour main », « mets sur m
 2. `node outils/verifications.js` doit finir par « Tout est bon. ». Sinon, corriger d'abord.
 3. Avance rapide uniquement :
    ```
-   git fetch --depth=50 origin main && git merge-base --is-ancestor origin/main HEAD && git push origin HEAD:main
+   git fetch --depth=50 origin main:refs/remotes/origin/main && git merge-base --is-ancestor origin/main HEAD && git push origin HEAD:main
    ```
    **Vérifier ensuite** `git ls-remote origin main` (même empreinte que `HEAD`) : un `merge-base` qui échoue passe inaperçu dans une chaîne de commandes.
    Si `merge-base` échoue, main a avancé : fusionner `origin/main` dans la branche de travail, revérifier, pousser la branche, puis recommencer. Jamais de `--force` sur main.
