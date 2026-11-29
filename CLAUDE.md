@@ -1,13 +1,43 @@
 # Atelier crochet — consignes pour Claude
 
 ## Le projet
-Générateur de patrons de crochet en une seule page HTML, **sans build** (le fichier poussé est celui qui s'exécute). Dépôt `Tirashi/patron-crochet`, publié par GitHub Pages. Appli PWA (`manifest.webmanifest`, `sw.js`).
+- Dépôt GitHub : **Tirashi/Patron-crochet** (P majuscule : l'adresse du site en tient compte). Site publié par GitHub Pages depuis `main` : **https://tirashi.github.io/Patron-crochet/** (installable en appli PWA sur Android).
+- Générateur de patrons de crochet en HTML **sans build** : le fichier poussé est celui qui s'exécute. Pas de npm, pas de modules ES ; si l'appli grossit, la répartir en **scripts classiques** (`<script src>`).
+- `index.html` contient tout : le **premier `<script>`** est la logique pure (tables `HOOKS` et `AGES`, `compute`, `genLink`, `genBeanie`, registre `PATTERNS`) ; le second est l'interface (`render`, réglages, avancement).
+- **Ajouter un patron** : une fonction génératrice qui renvoie `{lines, rounds, stitches}` (chaque ligne : `{t, x, n, sec?, inc?, fin?}`), une entrée dans `PATTERNS`, un cas dans `compute`, puis les textes de finitions et de conseils dans `render()` ; un contrôle dans `outils/verifications.js`.
+- Service worker `sw.js` : quand on ajoute ou renomme un fichier, l'ajouter à `FILES` ; à **chaque** modification d'un fichier servi, changer `VERSION` (`crochet-v1` au moment d'écrire ces lignes).
+- Icônes : `icone.svg` est la source ; `node render-icones.js` refabrique `icone-192.png` et `icone-512.png` (Playwright).
+- Mémoire de l'appareil : `localStorage`, clés `crochet-reglages` et `crochet-avancement` (avancement rangé par signature du patron : patron, mailles, pointe, bord, tours). Changer la forme de ces données = prévoir la lecture des anciennes.
 
-## Règles
+## Règles de travail
 - Répondre **en français**.
-- Le calcul est dans le premier `<script>` de `index.html` (fonctions pures : `compute`, `genLink`, `genBeanie`, tables `HOOKS` et `AGES`) ; l'interface est dans le second. Pour ajouter un patron : une fonction génératrice qui renvoie `{lines, rounds, stitches}`, une entrée dans `PATTERNS`, et les textes de finitions et conseils dans `render()`.
-- Quand on ajoute ou renomme un fichier : l'ajouter à `FILES` dans `sw.js` et changer `VERSION`.
-- Vérifier le calcul avant de pousser : extraire le premier script et appeler `compute` sur quelques tailles (le fichier exporte `compute` quand `module` existe). Contrôles : nombre de mailles multiple de 6, dernier tour = taille voulue, mêmes tours que le patron de référence (bonnet Link, crochet 4 mm, 17 mailles / 19 rangs, 8 ans : 84 mailles, 61 tours).
-- Développer sur la branche de travail ; ne pousser sur `main` que si l'utilisateur le demande.
+- **Direction artistique** : interface moderne et nette (vert « Link », polices Bricolage Grotesque, Inter, IBM Plex Mono), thèmes clair et sombre. Pas de rétro imposé.
+- **Maquette d'abord** (règle reprise de la Ludothèque) : avant une refonte de l'interface ou un nouveau type d'écran, faire une petite maquette (artefact, 2 ou 3 directions sur un écran de téléphone, dans `maquettes/`) et **attendre la validation** de l'utilisateur. Un nouveau patron dans l'interface existante n'en a pas besoin.
+- **Justesse des patrons** : chaque patron est vérifié par le calcul (nombre de mailles de chaque tour, multiple de 6 pour les spirales, dernier tour = taille visée). Les valeurs par crochet (`HOOKS`) et par âge (`AGES`) sont des **estimations** : l'interface le dit, l'échantillon mesuré par la personne prime. Ne jamais présenter un patron comme essayé au crochet s'il ne l'a pas été.
+- Développer et pousser **uniquement sur la branche de travail** de la session. Ne pousser sur `main` **que quand l'utilisateur dit « mets à jour main »**, en avance rapide uniquement (skill `mettre-a-jour-main`).
 - Messages de commit en français, écrits dans un fichier puis `git commit -F`.
-- Les valeurs par crochet (`HOOKS`) et par âge (`AGES`) sont des **estimations** : le dire dans l'interface, l'échantillon mesuré par la personne prime.
+- Après chaque modification de l'appli, **republier l'artefact au même lien** (skill `republier-artefact`) et donner le lien : https://claude.ai/artifact/FYpZwp5Uqo8omMi7FoMwE5
+- Tests : `node outils/verifications.js` avant chaque push (rapide, sans navigateur). Pas de CI pour l'instant. Capture Playwright seulement quand c'est utile (Chromium est préinstallé : `require('playwright')`, sans `playwright install`).
+- **Sécurité** : aucune clé, aucun mot de passe, aucune donnée personnelle dans le dépôt.
+- **Crédits** : toute ressource venue d'ailleurs (polices, images, patrons dont on s'inspire, bibliothèques) est citée **dès qu'on l'ajoute** dans la section « Crédits » du `README.md` : nom, créateur, licence, lien vers l'endroit où on l'a prise.
+- Accessibilité : « pas pour le moment » (décision reprise de la Ludothèque).
+- **Économie de tokens** : on peut rester dans la même conversation en compactant le contexte (`/compact`) ; demandes précises ; peu de captures ; pas de sous-agents ; lire les fichiers par morceaux. Choix du modèle :
+  | Chantier | Modèle |
+  |---|---|
+  | Retouche, texte, doc, petite correction | Sonnet |
+  | Nouveau patron dans l'appli existante, maquette | Sonnet (Opus pour une décision importante) |
+  | Nouvelle fonctionnalité bien définie (schémas, mode imprimable, plusieurs pièces) | opusplan |
+  | Refonte de la logique des patrons | Opus |
+- Forfait : limite hebdomadaire remise à zéro le mercredi à 19 h ; petits chantiers plutôt en fin de semaine.
+
+## Tenir la documentation à jour
+À chaque chantier, quand c'est pertinent : `CLAUDE.md` (nouvelle règle, version du cache, une ligne dans « En cours »), `README.md` (description pour les utilisateurs, crédits), `IDEES.md` (idées de patrons et de fonctions, ✅ quand c'est fait, ❌ et la raison quand c'est abandonné : ne rien effacer).
+
+## Leçons apprises
+- L'adresse GitHub Pages distingue les majuscules : `Patron-crochet`, pas `patron-crochet` (404 le 29/11).
+- Les polices viennent de Google Fonts : hors ligne, l'appli s'affiche avec les polices de secours, le calcul n'en dépend pas.
+- Le site GitHub Pages n'est pas joignable depuis l'environnement de Claude (proxy 403) : vérifier le déploiement avec `mcp__github__actions_list` (run « pages build and deployment »), puis demander un essai sur le téléphone.
+- Patron de référence (contrôlé par `outils/verifications.js`) : bonnet Link, crochet 4 mm, 17 mailles et 19 rangs pour 10 cm, 8 ans → 84 mailles, 61 tours, environ 130 m.
+
+## En cours / à vérifier
+- **Version 1** (29/11) : bonnet Link et bonnet rond, en ligne ; à essayer sur le téléphone (affichage, installation, hors ligne). Prochaines idées dans [`IDEES.md`](IDEES.md).

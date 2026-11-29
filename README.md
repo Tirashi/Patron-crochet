@@ -7,6 +7,9 @@ Petite application web qui génère des patrons de crochet adaptés à la taille
 - Résultat : nombre de mailles, tours, hauteur, laine nécessaire, patron tour par tour avec cases à cocher (avancement gardé sur l'appareil), bouton pour copier le patron.
 - S'installe sur le téléphone (appli PWA) et marche hors ligne.
 
+## Adresse
+https://tirashi.github.io/Patron-crochet/
+
 ## Publier
 Réglages du dépôt → Pages → *Deploy from a branch* → branche `main`, dossier `/ (root)`.
 
@@ -14,4 +17,15 @@ Réglages du dépôt → Pages → *Deploy from a branch* → branche `main`, do
 - `index.html` : toute l'application (calcul et interface), sans build ni dépendance.
 - `sw.js` : service worker. Changer `VERSION` à chaque modification d'un fichier.
 - `manifest.webmanifest`, `icone.svg`, `icone-192.png`, `icone-512.png` : installation sur le téléphone.
+- `outils/verifications.js` : contrôle la logique des patrons (`node outils/verifications.js`).
+- `outils/artefact.py` : fabrique la copie pour l'artefact claude.ai.
 - `render-icones.js` : refabrique les deux PNG à partir de `icone.svg` (Playwright).
+
+## Crédits
+| Ressource | Créateur | Licence | Source |
+|---|---|---|---|
+| Police Bricolage Grotesque | Mathieu Triay | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) |
+| Police Inter | Rasmus Andersson | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/Inter) |
+| Police IBM Plex Mono | IBM (Mike Abbink, Bold Monday) | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/IBM+Plex+Mono) |
+
+Les patrons sont calculés par l'application (aucun patron publié n'a été repris). « The Legend of Zelda » et Link appartiennent à Nintendo ; le bonnet n'en est qu'une évocation.
