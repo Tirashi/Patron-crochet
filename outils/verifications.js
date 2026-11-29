@@ -5,7 +5,7 @@ const racine = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const ctx = { module: { exports: {} } }; vm.createContext(ctx); vm.runInContext(scripts[0], ctx);
-const { compute, AGES, HOOKS, expand, explain } = ctx.module.exports;
+const { compute, AGES, HOOKS, expand, explain, lirePatron, separerPatrons, pasPiece, enMots } = ctx.module.exports;
 
 let erreurs = 0;
 const ko = msg => { erreurs++; console.log("✗ " + msg); };
@@ -44,7 +44,38 @@ for (const pat of ["link", "rond"]) for (const [age] of AGES) for (const hook of
     if (pat === "rond") break; // la pointe ne compte pas pour le bonnet rond
   }
 
-// 3. Service worker : chaque fichier listé existe
+// 3. Patrons importés (patron d'essai écrit pour les tests, aucun patron du commerce dans le dépôt)
+const ESSAI = `PATRON Balle d'essai
+taille 6 cm
+PIÈCE Balle
+fil blanc
+T1 : 6 ms dans un anneau magique [6]
+T2 : 6 aug [12]
+T3 : (1 ms, 1 aug) 6 fois [18]
+T4-6 : 1 ms dans chaque m [18]
+T7 : 9 ms ; fil rouge : 4 ms, 1 aug, 4 ms [19]
+ÉTAPE Rembourrer.
+T8 : 1 ms, (1 ms, 1 dim) 6 fois [13]
+PIÈCE Oreille ×2
+fil rouge
+T1 : 4 ms dans un anneau magique [4]
+T2 : (fil blanc : 1 ms, fil rouge : 1 aug) 2 fois [6]
+MONTAGE
+ÉTAPE Coudre les oreilles.`;
+const E = lirePatron(ESSAI);
+if (E.nom !== "Balle d'essai" || E.pieces.length !== 3 || E.tours !== 10 || E.verifies !== 10) ko(`import : ${E.nom}, ${E.pieces.length} parties, ${E.tours} tours, ${E.verifies} vérifiés`);
+if (E.erreurs.length) ko("import : erreurs inattendues " + E.erreurs.join(" / "));
+const t7 = E.pieces[0].etapes.find(e => e.a === 7);
+if (t7.segs.length !== 2 || t7.segs[0].fil !== "blanc" || t7.segs[1].fil !== "rouge" || t7.segs[1].n !== 10) ko("import : découpage du tour en couleurs");
+if (E.pieces[0].etapes.find(e => e.a === 8).fil !== "rouge") ko("import : le fil ne continue pas après un changement");
+if (E.pieces[1].fois !== 2 || pasPiece(E.pieces[1]).length !== 2 || pasPiece(E.pieces[0]).length !== 9) ko("import : étapes des pièces");
+if (!E.fils.includes("rouge") || !E.fils.includes("blanc")) ko("import : fils");
+const F = lirePatron(ESSAI.replace("6 aug [12]", "6 aug [13]").replace("T4-6", "T5-6"));
+if (F.erreurs.length !== 3) ko(`import : ${F.erreurs.length} erreurs repérées au lieu de 3 (compte faux, suite du compte, tour manquant)`);
+if (separerPatrons(ESSAI + "\n\n" + ESSAI.replace("Balle d'essai", "Autre")).length !== 2) ko("import : plusieurs patrons collés");
+if (enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms") !== "1 maille serrée, « 3 mailles serrées, 1 diminution » 7 fois, 2 mailles serrées.") ko("import : consigne en mots " + enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms"));
+
+// 4. Service worker : chaque fichier listé existe
 const sw = fs.readFileSync(path.join(racine, "sw.js"), "utf8");
 const files = JSON.parse(sw.match(/FILES\s*=\s*(\[[^\]]*\])/)[1].replace(/'/g, '"'));
 for (const f of files) if (f !== "./" && !fs.existsSync(path.join(racine, f))) ko(`sw.js : ${f} introuvable`);

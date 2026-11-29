@@ -7,7 +7,7 @@ Idées de patrons et de fonctions. ✅ fait, ❌ abandonné (avec la raison), �
 - ✅ Bonnet rond classique (29/11).
 - Écharpe et snood (largeur et longueur réglables).
 - Carré de grand-mère (nombre de tours, couleurs) et couverture en carrés.
-- Amigurumi simple (boule, animal en plusieurs pièces).
+- ✅ Peluches en plusieurs pièces, par l'import privé (29/11). Reste : un amigurumi calculé par l'appli (boule, animal simple).
 - Bonnet à oreillettes, béret.
 
 ## Options des patrons

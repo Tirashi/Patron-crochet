@@ -140,6 +140,38 @@ h2{font:900 1.2rem/1.2 var(--font);margin:0}
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut)}
 .dot.f{background:var(--gold);border-color:var(--gold)}
 .btn{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
+.q2{font:800 .78rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:4px 0 -6px}
+.card.add{background:transparent;border:2px dashed var(--line);color:var(--acc);place-items:center;align-content:center;text-align:center}
+.card.add span{font:900 2rem/1 var(--font)}
+.pieces{background:var(--card);border-radius:18px;overflow:hidden;display:grid}
+.pc{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.pc:first-child{border-top:0}
+.pc b{display:block;font-weight:800;line-height:1.2}
+.pc small{color:var(--mut);font-size:.8rem}
+.pc .st{color:var(--mut);font-weight:900}
+.pc.now{background:var(--soft)}
+.pc.fait b{color:var(--mut)}
+.rond{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:900;border:2px solid var(--line);color:var(--mut)}
+.pc.fait .rond{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.pc.now .rond{border-color:var(--gold);color:var(--ink)}
+.fils{display:flex;flex-wrap:wrap;gap:6px}
+.fils span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:3px 10px 3px 5px;font-size:.8rem;font-weight:700}
+.dotc{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,.25);flex:none}
+.segbar{display:flex;height:16px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.segl{display:grid;grid-template-columns:24px 16px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--bg);cursor:pointer}
+.segl input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+.segl .dotc{margin-top:3px}
+.segl b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.segl .m{font:500 1rem/1.35 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.segl:has(input:checked) .m{color:var(--mut);text-decoration:line-through}
+.fi{display:inline-flex;align-items:center;gap:4px;font-family:var(--font);font-weight:800;color:var(--ink)}
+.filchip{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:6px 12px;background:var(--bg);font-weight:900;justify-self:start}
+.special{background:var(--card);border:2px solid var(--gold);border-radius:22px;padding:18px;display:grid;gap:10px}
+.special .sp{font-size:1.2rem;line-height:1.45;font-weight:700}
+.go2{display:grid;place-items:center;text-align:center;background:var(--primary);color:var(--primary-ink);border-radius:14px;min-height:52px;font-weight:900;padding:6px 14px}
+.okv{color:var(--acc);font-weight:800}
+.note ul{margin:6px 0 0;padding-left:1.2em}
+#imp-texte{min-height:220px}
 textarea{width:100%;min-height:160px;font:.85rem var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -246,7 +278,86 @@ function explain(l,i){
   const s=m-1>1?"s":"";
   return `Fais ${m-1} maille${s} serrée${s}, puis 2 mailles serrées dans la maille suivante. Recommence 6 fois.`;
 }
-if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS,PATTERNS,expand,explain,kind};
+/* ----- Patrons importés (texte préparé par Claude à partir de photos ; gardés sur l'appareil) ----- */
+const COULEURS={"orange":"#d9772b","blanc":"#f6f3ec","écru":"#efe6d2","crème":"#f3ead2","beige":"#e6d3b3",
+  "marron foncé":"#4a3426","marron clair":"#a8754a","marron":"#7a5236","vert foncé":"#2f5d3a","vert clair":"#9bcf5a","vert":"#4caf50",
+  "rouge":"#c0392b","rose":"#f4a6c0","jaune":"#f2cf3d","noir":"#222222","gris":"#9aa0a6","gris clair":"#cfd4d8",
+  "bleu":"#3b7bd4","bleu clair":"#8cc4f0","bleu foncé":"#1f3f78","violet":"#8e5bb5","fil à broder marron":"#4a3426"};
+function couleurFil(nom){ nom=(nom||"").toLowerCase().trim(); return COULEURS[nom]||COULEURS[nom.split(" ")[0]]||"#b8c2bb"; }
+
+const COUT={ms:[1,1],aug:[1,2],dim:[2,1],mc:[1,1]};
+// Mailles [crochetées, obtenues] d'une consigne, ou null si elle contient des points que l'on ne sait pas compter
+function compter(s,prev){
+  s=s.replace(/fil [^:;()]*?:/gi,"");
+  if(/\b(br|ml|db|bride|brides|demi-br|pb)\b/i.test(s)) return null;
+  if(/(anneau|cercle) magique/i.test(s)){ const m=s.match(/(\d+)\s*ms/); return m?[0,+m[1]]:null; }
+  if(/dans chaque m/i.test(s)) return [prev,prev];
+  let c=0,p=0,ok=false,bad=false;
+  s=s.replace(/\(([^()]*)\)\s*(\d+)\s*fois/gi,(_,g,n)=>{ const r=compter(g,prev); if(!r){bad=true;return "";} c+=r[0]*n; p+=r[1]*n; ok=true; return ""; });
+  for(const m of s.matchAll(/(\d+)\s*(ms|aug|dim|mc)\b/gi)){ const [a,b]=COUT[m[2].toLowerCase()]; c+=a*m[1]; p+=b*m[1]; ok=true; }
+  return ok&&!bad?[c,p]:null;
+}
+// Découpe une consigne aux « ; » qui ne sont pas entre parenthèses
+function decouper(t){ const out=[]; let d=0,cur=""; for(const ch of t){ if(ch==="(")d++; if(ch===")")d--; if(ch===";"&&d===0){out.push(cur);cur="";} else cur+=ch; } out.push(cur); return out.map(x=>x.trim()).filter(Boolean); }
+const RE_FIL=/^fil ([^:,]+?)(?:,\s*([^:]+))?\s*:\s*/i;
+function segments(t,fil){
+  return decouper(t).map(seg=>{ let note=""; const m=seg.match(RE_FIL);
+    if(m){ fil=m[1].trim().toLowerCase(); note=(m[2]||"").trim(); seg=seg.slice(m[0].length); }
+    return {fil,note,texte:seg}; });
+}
+function filFinal(t,fil){ for(const m of t.matchAll(/fil ([^:,()]+?)(?:,[^:]*)?\s*:/gi)) fil=m[1].trim().toLowerCase(); return fil; }
+// Consigne en mots simples
+function enMots(t){
+  const MOTS={ms:["maille serrée","mailles serrées"],aug:["augmentation","augmentations"],dim:["diminution","diminutions"],mc:["maille coulée","mailles coulées"]};
+  let s=t.replace(/(\d+)\s*ms dans chaque m(aille)?\b/gi,"$1 maille serrée dans chaque maille")
+    .replace(/(\d+)\s*mc dans chaque m(aille)?\b/gi,"$1 maille coulée dans chaque maille")
+    .replace(/(\d+)\s*ms dans un (anneau|cercle) magique/gi,"$1 mailles serrées dans un cercle magique")
+    .replace(/\(([^()]*)\)\s*(\d+)\s*fois/gi,(_,g,n)=>`« ${g} » ${n} fois`)
+    .replace(/(\d+)\s*(ms|aug|dim|mc)\b/gi,(_,n,k)=>`${n} ${MOTS[k.toLowerCase()][+n>1?1:0]}`)
+    .replace(/fil ([^:,()]+?)\s*:\s*/gi,"fil $1 : ");
+  return s.charAt(0).toUpperCase()+s.slice(1)+".";
+}
+function lirePatron(texte){
+  const P={nom:"",taille:"",source:"",fils:[],pieces:[],erreurs:[],avert:[],tours:0,verifies:0};
+  let piece=null;
+  texte.replace(/\r/g,"").split("\n").forEach((brut,i)=>{
+    const l=brut.trim(); if(!l) return; let m;
+    if((m=l.match(/^PATRON\s+(.+)/i))){ P.nom=m[1].trim(); return; }
+    if(!piece && (m=l.match(/^taille\s*:?\s*(.+)/i))){ P.taille=m[1].trim(); return; }
+    if(!piece && (m=l.match(/^source\s*:?\s*(.+)/i))){ P.source=m[1].trim(); return; }
+    if(!piece && (m=l.match(/^fils\s*:?\s*(.+)/i))){ P.fils=m[1].split(",").map(x=>x.trim().toLowerCase()).filter(Boolean); return; }
+    if((m=l.match(/^PI[ÈE]CE\s+(.+)/i))){ let nom=m[1].trim(), fois=1; const f=nom.match(/\s*[×x]\s*(\d+)\s*$/i); if(f){ fois=+f[1]; nom=nom.slice(0,f.index).trim(); }
+      piece={nom,fois,fil:"",etapes:[]}; P.pieces.push(piece); return; }
+    if(/^MONTAGE\b/i.test(l)){ piece={nom:"Montage",fois:1,fil:"",etapes:[],montage:true}; P.pieces.push(piece); return; }
+    if(!piece){ P.avert.push(`Ligne ${i+1} ignorée : ${l}`); return; }
+    if((m=l.match(/^fil\s+([^:]+)$/i))){ piece.fil=m[1].trim().toLowerCase(); return; }
+    if((m=l.match(/^[ÉE]TAPE\s*:?\s*(.+)/i))){ piece.etapes.push({type:"etape",texte:m[1].trim()}); return; }
+    if((m=l.match(/^T(?:ours?)?\s*(\d+)\s*(?:[-–à]\s*T?\s*(\d+))?\s*(?:\(\d+ tours?\))?\s*:\s*(.+?)\s*\[(\d+)\]\s*\.?$/i))){
+      piece.etapes.push({type:"tour",a:+m[1],b:+(m[2]||m[1]),texte:m[3].trim(),n:+m[4]}); return; }
+    P.avert.push(`Ligne ${i+1} pas comprise : ${l}`);
+  });
+  P.pieces.forEach(pc=>{
+    let prev=0, fil=pc.fil, attendu=1;
+    pc.etapes.forEach(e=>{ if(e.type!=="tour") return;
+      if(e.a!==attendu) P.erreurs.push(`${pc.nom} : après le tour ${attendu-1}, la notice passe au tour ${e.a}.`);
+      attendu=e.b+1; e.fil=fil; e.segs=segments(e.texte,fil); fil=filFinal(e.texte,fil);
+      for(let r=e.a;r<=e.b;r++){ P.tours++; const c=compter(e.texte,prev);
+        if(c){ P.verifies++; if((r>1&&c[0]!==prev)||c[1]!==e.n) P.erreurs.push(`${pc.nom}, tour ${r} : ${c[0]} mailles crochetées pour ${prev} au tour d'avant, ${c[1]} obtenues pour ${e.n} annoncées.`); }
+        prev=e.n; }
+      e.segs.forEach(sg=>{ const c=compter(sg.texte,prev); sg.n=c?c[1]:0; });
+    });
+  });
+  if(!P.fils.length) P.fils=[...new Set(P.pieces.flatMap(pc=>[pc.fil,...pc.etapes.flatMap(e=>(e.segs||[]).map(s=>s.fil))]).filter(Boolean))];
+  if(!P.nom) P.erreurs.push("Il manque la ligne « PATRON » avec le nom du patron.");
+  if(!P.pieces.length) P.erreurs.push("Aucune pièce trouvée : il faut au moins une ligne « PIÈCE ».");
+  return P;
+}
+// Plusieurs patrons collés à la suite : un bloc par ligne « PATRON »
+function separerPatrons(texte){ return texte.replace(/\r/g,"").split(/^(?=PATRON\s)/m).map(x=>x.trim()).filter(x=>/^PATRON\s/.test(x)); }
+// Les étapes d'une pièce, une par tour ou par consigne hors tour
+function pasPiece(pc){ const out=[]; pc.etapes.forEach((e,ei)=>{ if(e.type==="etape") out.push({type:"etape",ei}); else for(let r=e.a;r<=e.b;r++) out.push({type:"tour",ei,r,k:r-e.a+1,of:e.b-e.a+1}); }); return out; }
+
+if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
 </script>
 
 <script>
@@ -274,10 +385,33 @@ function propre(r){
   return r;
 }
 let reg=propre(store.get("crochet-reglages",{}));
+const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Patrons importés : seul le texte est gardé, relu à la demande
+let mesPatrons=store.get("crochet-mes-patrons",[]);
+if(!Array.isArray(mesPatrons)) mesPatrons=[];
+mesPatrons=mesPatrons.filter(m=>m&&m.id&&typeof m.texte==="string");
+const saveMes=()=>store.set("crochet-mes-patrons",mesPatrons);
+const cacheLu={};
+function patronLu(id){ const m=mesPatrons.find(x=>x.id===id); if(!m) return null;
+  if(!cacheLu[id]||cacheLu[id].t!==m.texte) cacheLu[id]={t:m.texte,P:lirePatron(m.texte)}; return cacheLu[id].P; }
 let projets=store.get("crochet-projets",[]);
 if(!Array.isArray(projets)) projets=[];
-projets=projets.filter(p=>p&&p.id&&p.reg).map(p=>({...p,reg:propre(p.reg),etape:+p.etape||0}))
-  .filter(p=>p.etape<=compute(p.reg).res.rounds+1); // un ouvrage terminé disparaît
+projets=projets.filter(p=>p&&p.id&&(p.reg||p.imp))
+  .map(p=>p.imp ? {...p,avance:Array.isArray(p.avance)?p.avance.map(n=>+n||0):[],coches:Array.isArray(p.coches)?p.coches:[]}
+                : {...p,reg:propre(p.reg),etape:+p.etape||0})
+  .filter(p=>p.imp ? !!patronLu(p.imp) && !infoImp(p).fini : p.etape<=compute(p.reg).res.rounds+1); // un ouvrage terminé disparaît
+let brouillon=null; // ouvrage d'un patron importé pas encore commencé (enregistré au premier pas)
+function trouverProjet(id){ return projets.find(p=>p.id===id) || (brouillon&&brouillon.id===id?brouillon:null); }
+function infoImp(p){
+  const P=patronLu(p.imp); if(!P) return null;
+  const pieces=P.pieces.map((pc,i)=>{ const pas=pasPiece(pc), tot=pas.length*pc.fois, fait=Math.min(p.avance[i]||0,tot); return {pc,i,pas,tot,fait,fini:fait>=tot}; });
+  const tot=pieces.reduce((a,x)=>a+x.tot,0), fait=pieces.reduce((a,x)=>a+x.fait,0);
+  const cur=pieces.find(x=>!x.fini&&x.fait>0)||pieces.find(x=>!x.fini)||null;
+  return {P,pieces,tot,fait,cur,fini:pieces.length>0&&pieces.every(x=>x.fini)};
+}
+function ouEnEst(x){ const len=x.pas.length, s=Math.min(x.fait,Math.max(x.tot-1,0)), st=x.pas[s%len]||{type:"etape"};
+  return {copie:Math.floor(s/len)+1, local:s%len, st, quoi: st.type==="tour"?`tour ${st.r}`:"étape hors tour"}; }
+function filsHTML(t){ return esc(t).replace(/fil ([^:,()]+?)\s*:/gi,(_,f)=>`<span class="fi"><i class="dotc" style="background:${couleurFil(f)}"></i>${f} :</span>`); }
 const saveReg=()=>store.set("crochet-reglages",reg);
 const saveProjets=()=>store.set("crochet-projets",projets);
 
@@ -305,7 +439,19 @@ function etat(p){
   const suite = s===0 ? "Commencer →" : s<=R ? `Reprendre au tour ${s} →` : s===R+1 ? "Reprendre aux finitions →" : "Terminé, bravo !";
   return {c,R,pct,coin,suite};
 }
+function carteImp(p){
+  const I=infoImp(p); if(!I) return "";
+  const pct=Math.round(100*I.fait/Math.max(1,I.tot));
+  let coin="À commencer", suite="Commencer →";
+  if(I.cur){ const L=ouEnEst(I.cur); coin=I.cur.pc.fois>1?`${I.cur.pc.nom} ${L.copie}/${I.cur.pc.fois}`:I.cur.pc.nom;
+    if(I.fait>0) suite=`Reprendre : ${I.cur.pc.nom}, ${L.quoi} →`; }
+  return `<a class="encours" href="#mon-${p.imp}">
+    <div class="l"><b>${esc(I.P.nom)}</b><span class="gold">${esc(coin)}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <span class="mut">${esc(suite)}</span></a>`;
+}
 function carteProjet(p){
+  if(p.imp) return carteImp(p);
   const e=etat(p);
   return `<a class="encours" href="#projet-${p.id}">
     <div class="l"><b>${PATTERNS[p.reg.pat].nom} · ${pourQui(p.reg)}</b><span class="gold">${e.coin}</span></div>
@@ -329,6 +475,10 @@ async function ecranAllume(oui){
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&veutVerrou) ecranAllume(true); });
 
+function svgPeluche(P){
+  const c1=couleurFil(P.fils[0]||"orange"), c2=couleurFil(P.fils[1]||"blanc");
+  return `<svg width="52" height="52" viewBox="0 0 54 54" aria-hidden="true"><path d="M8 6 L20 18 L10 24Z M46 6 L34 18 L44 24Z" fill="${c1}" stroke="rgba(0,0,0,.25)"/><circle cx="27" cy="30" r="19" fill="${c1}" stroke="rgba(0,0,0,.2)"/><path d="M12 34 Q27 50 42 34 Q34 40 27 36 Q20 40 12 34Z" fill="${c2}"/><circle cx="20" cy="29" r="2.2" fill="#2a1d14"/><circle cx="34" cy="29" r="2.2" fill="#2a1d14"/></svg>`;
+}
 /* ===== Accueil ===== */
 function vueAccueil(){
   montrerNav("patrons");
@@ -336,6 +486,13 @@ function vueAccueil(){
   app.innerHTML=`
     <header class="hd"><h1>Atelier crochet</h1><p class="mut">Que crochète-t-on aujourd'hui ?</p></header>
     ${dernier?carteProjet(dernier):""}
+    <div class="q2">Mes patrons</div>
+    <div class="grid">
+      ${mesPatrons.map((m,k)=>{ const P=patronLu(m.id), nb=P.pieces.filter(x=>!x.montage).length;
+        return `<a class="card" href="#mon-${m.id}" style="--c:${["#f2a66b","#b9a3e3","#8fd0c6","#f5c26b"][k%4]}"><span class="tag">Mon patron</span>${svgPeluche(P)}<b>${esc(P.nom||"Sans nom")}</b><small>${nb} pièce${nb>1?"s":""}${P.taille?" · "+esc(P.taille):""}</small></a>`; }).join("")}
+      <a class="card add" href="#importer"><span>+</span><b>Importer un patron</b><small>coller le texte</small></a>
+    </div>
+    <div class="q2">Patrons de l'appli</div>
     <div class="grid">
       ${Object.keys(PATTERNS).map(id=>{ const c=compute({...reg,pat:id}); const C=CARDS[id];
         return `<a class="card" href="#patron-${id}" style="--c:${C.couleur}">${C.svg}<b>${PATTERNS[id].nom}</b><small>${C.niveau} · ${c.res.rounds} tours</small></a>`; }).join("")}
@@ -370,7 +527,10 @@ function vueAide(){
     <section class="bloc"><h2>L'échantillon</h2>
       <p class="mut" style="margin:0">Crochète un carré de mailles serrées de 12 × 12 cm, puis compte les mailles et les rangs sur 10 cm, au milieu. Entre ces deux nombres dans les réglages : c'est ce qui donne la bonne taille. Les valeurs proposées pour chaque crochet sont des estimations.</p></section>
     <section class="bloc"><h2>Travailler en spirale</h2>
-      <p class="mut" style="margin:0">On ne ferme pas les tours. Pose un marqueur (ou un bout de fil de couleur) dans la première maille du tour et remonte-le à chaque tour pour ne pas te perdre.</p></section>`;
+      <p class="mut" style="margin:0">On ne ferme pas les tours. Pose un marqueur (ou un bout de fil de couleur) dans la première maille du tour et remonte-le à chaque tour pour ne pas te perdre.</p></section>
+    <section class="bloc"><h2>Sauvegarder mes patrons</h2>
+      <p class="mut" style="margin:0">Les patrons importés sont gardés sur ce téléphone seulement. Pour ne pas les perdre (nouveau téléphone, navigateur vidé), copie leur texte et garde-le dans tes notes. Pour les remettre, colle-le dans « Importer un patron ».</p>
+      ${mesPatrons.length?`<button class="btn" id="sauver">Copier mes ${mesPatrons.length} patron${mesPatrons.length>1?"s":""}</button><p class="hint" id="sauve-msg" role="status"></p><textarea id="sauve-zone" readonly hidden aria-label="Texte de mes patrons"></textarea>`:`<p class="hint">Aucun patron importé pour l'instant.</p>`}</section>`;
 }
 
 /* ===== Réglages ===== */
@@ -533,13 +693,168 @@ function ouvrirFeuille(p){
 }
 function fermerFeuille(){ sheet.hidden=true; sheet.innerHTML=""; }
 
+/* ===== Importer ===== */
+let texteImport="";
+function vueImporter(){
+  montrerNav(null);
+  app.innerHTML=`
+    <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>Importer un patron</b></div>
+    <p class="mut">Colle ici le texte que Claude t'a préparé à partir de tes photos. Le patron reste sur ce téléphone.</p>
+    <textarea id="imp-texte" placeholder="PATRON …" aria-label="Texte du patron">${esc(texteImport)}</textarea>
+    <div id="imp-apercu" style="display:grid;gap:12px"></div>`;
+  majApercu();
+}
+function majApercu(){
+  const t=$("#imp-texte").value, z=$("#imp-apercu"); texteImport=t;
+  if(!t.trim()){ z.innerHTML=""; return; }
+  const blocs=separerPatrons(t);
+  if(!blocs.length){ z.innerHTML=`<p class="note">Je ne trouve pas de ligne « PATRON ». Le texte doit commencer par « PATRON » suivi du nom.</p>`; return; }
+  const lus=blocs.map(b=>lirePatron(b));
+  z.innerHTML=lus.map(P=>{ const deja=mesPatrons.some(m=>patronLu(m.id).nom===P.nom);
+    return `<section class="bloc">
+      <b style="font-size:1.1rem">${esc(P.nom||"Sans nom")}${P.taille?" · "+esc(P.taille):""}</b>
+      ${P.erreurs.length?`<div class="note">${P.erreurs.length} point${P.erreurs.length>1?"s":""} à vérifier :<ul>${P.erreurs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
+        :`<span class="okv">✓ ${P.pieces.length} partie${P.pieces.length>1?"s":""}, ${P.tours} tours, comptes de mailles justes</span>`}
+      ${P.verifies<P.tours?`<p class="hint">${P.tours-P.verifies} tour${P.tours-P.verifies>1?"s":""} non vérifié${P.tours-P.verifies>1?"s":""} (points que l'appli ne sait pas compter, comme les brides).</p>`:""}
+      ${P.avert.length?`<p class="hint">${P.avert.length} ligne${P.avert.length>1?"s":""} non comprise${P.avert.length>1?"s":""} : ${esc(P.avert[0])}${P.avert.length>1?"…":""}</p>`:""}
+      <div class="fils">${P.fils.map(f=>`<span><i class="dotc" style="background:${couleurFil(f)}"></i>${esc(f)}</span>`).join("")}</div>
+      ${deja?`<p class="hint">Un patron du même nom existe déjà : il sera remplacé, l'avancement est gardé.</p>`:""}
+    </section>`; }).join("")
+    + (lus.some(P=>P.nom&&P.pieces.length)?`<button class="go" id="imp-ajouter">${lus.length>1?`Ajouter les ${lus.length} patrons`:"Ajouter à mes patrons"}</button>`:"");
+}
+function ajouterImport(){
+  let dernier=null;
+  for(const b of separerPatrons(texteImport)){ const P=lirePatron(b); if(!P.nom||!P.pieces.length) continue;
+    const ex=mesPatrons.find(m=>patronLu(m.id).nom===P.nom);
+    if(ex){ ex.texte=b; ex.maj=Date.now(); dernier=ex.id; }
+    else { const id="p"+Date.now().toString(36)+mesPatrons.length; mesPatrons.push({id,texte:b,maj:Date.now()}); dernier=id; } }
+  saveMes(); texteImport="";
+  location.hash = dernier ? "mon-"+dernier : "";
+}
+
+/* ===== Sommaire d'un patron importé ===== */
+let supprPat=null;
+function ouvrirMonPatron(patId){
+  if(!patronLu(patId)){ location.hash=""; return; }
+  let p=projets.find(x=>x.imp===patId);
+  if(!p){ if(!brouillon||brouillon.imp!==patId) brouillon={id:"o"+Date.now().toString(36),imp:patId,avance:[],coches:[],maj:Date.now()}; p=brouillon; }
+  vueSommaire(p);
+}
+function vueSommaire(p){
+  montrerNav(null);
+  const I=infoImp(p), pct=Math.round(100*I.fait/Math.max(1,I.tot));
+  const desc=x=>{ const t=x.pas.filter(z=>z.type==="tour").length;
+    return t ? `${t} tour${t>1?"s":""}${x.pc.fois>1?" chacune":""}` : `${x.pas.length} étape${x.pas.length>1?"s":""}`; };
+  app.innerHTML=`
+    <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>${esc(I.P.nom)}</b></div>
+    ${I.P.taille||I.P.source?`<p class="hint">${esc([I.P.taille,I.P.source].filter(Boolean).join(" · "))}</p>`:""}
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="pieces">${I.pieces.map(x=>{
+      const now=!x.fini&&x===I.cur&&x.fait>0;
+      let sous=desc(x); if(x.fini) sous="Fait"; else if(x.fait>0){ const L=ouEnEst(x); sous=(x.pc.fois>1?`${L.copie} sur ${x.pc.fois} · `:"")+L.quoi; }
+      return `<a class="pc ${x.fini?"fait":now?"now":""}" href="#piece-${p.id}-${x.i}"><span class="rond">${x.fini?"✓":x.i+1}</span>
+        <span><b>${esc(x.pc.nom)}${x.pc.fois>1?" ×"+x.pc.fois:""}</b><small>${esc(sous)}</small></span><span class="st">›</span></a>`; }).join("")}</div>
+    <div class="q2">Fils</div>
+    <div class="fils">${I.P.fils.map(f=>`<span><i class="dotc" style="background:${couleurFil(f)}"></i>${esc(f)}</span>`).join("")}</div>
+    ${I.cur?`<a class="go2" href="#piece-${p.id}-${I.cur.i}">${I.fait>0?"Continuer":"Commencer"} : ${esc(I.cur.pc.nom)}</a>`:""}
+    <button class="del ${supprPat===p.imp?"sur":""}" data-delpat="${p.imp}" style="justify-self:center">${supprPat===p.imp?"Confirmer : supprimer ce patron":"Supprimer ce patron"}</button>`;
+  app.dataset.projet=p.id;
+}
+
+/* ===== Pas à pas d'une pièce ===== */
+function carteTour(p,x,st,e){
+  const segs=e.segs, multi=segs.length>1, nbc=new Set(segs.map(z=>z.fil)).size;
+  const serie=st.of>1?`<p class="serie">Tour ${st.k} sur ${st.of} de la série T${e.a} à T${e.b}</p>`:"";
+  if(!multi){ const sg=segs[0], change=RE_FIL.test(e.texte);
+    return `<section class="round"><span class="tt">${st.r===1?"Départ":"Tour"}</span><span class="big">T${st.r}</span>
+      ${sg.fil?`<span class="filchip"><i class="dotc" style="background:${couleurFil(sg.fil)}"></i>${change?"Prends le fil ":"Fil "}${esc(sg.fil)}</span>`:""}
+      ${sg.note?`<p class="serie">${esc(sg.note.charAt(0).toUpperCase()+sg.note.slice(1))}</p>`:""}
+      <span class="ins">${filsHTML(sg.texte)}</span>${serie}
+      <p class="expl">${filsHTML(enMots(sg.texte))}</p>
+      <span class="chip">→ ${e.n} mailles à la fin</span></section>`; }
+  return `<section class="round"><span class="tt">Tour en ${nbc} couleur${nbc>1?"s":""}</span><span class="big">T${st.r}</span>${serie}
+    <div class="segbar" aria-hidden="true">${segs.map(z=>`<i style="flex:${z.n||1};background:${couleurFil(z.fil)}"></i>`).join("")}</div>
+    ${segs.map((z,k)=>`<label class="segl"><input type="checkbox" data-coche="${k}" ${p.coches.includes(k)?"checked":""} aria-label="Partie ${k+1} faite"><i class="dotc" style="background:${couleurFil(z.fil)}"></i>
+      <span><b>Fil ${esc(z.fil)}${z.note?" · "+esc(z.note):""}</b><span class="m">${filsHTML(z.texte)}</span></span></label>`).join("")}
+    <span class="chip">→ ${e.n} mailles à la fin</span></section>`;
+}
+function vuePiece(p,i){
+  montrerNav(null); ecranAllume(true);
+  const I=infoImp(p), x=I&&I.pieces[i]; if(!x){ location.hash=""; return; }
+  app.dataset.projet=p.id; app.dataset.piece=i;
+  const len=x.pas.length, pct=Math.round(100*x.fait/Math.max(1,x.tot));
+  let titre=esc(x.pc.nom), corps, bouton, ensuite="";
+  if(x.fini){
+    const suiv=I.pieces.find(y=>!y.fini);
+    bouton = suiv ? `Pièce suivante : ${esc(suiv.pc.nom)}` : "Retour au sommaire";
+    corps=`<section class="round"><span class="tt">Pièce terminée</span><span class="big" style="font-size:2rem">${titre} ✓</span>
+      <p class="expl">${x.pc.fois>1?`Les ${x.pc.fois} sont faites.`:"Elle est faite."}</p></section>`;
+    app.dataset.suite = suiv ? `piece-${p.id}-${suiv.i}` : `mon-${p.imp}`;
+  } else {
+    const L=ouEnEst(x), st=L.st, e=x.pc.etapes[st.ei];
+    if(x.pc.fois>1) titre+=` · ${L.copie} sur ${x.pc.fois}`;
+    const debut = L.local===0&&L.copie>1 ? `<p class="note">On recommence la pièce depuis le début : ${L.copie}ᵉ sur ${x.pc.fois}.</p>` : "";
+    const nx=x.pas[L.local+1];
+    if(nx){ const ne=x.pc.etapes[nx.ei]; ensuite = nx.type==="tour" ? (nx.ei===st.ei ? `Ensuite : encore ${e.b-st.r} tour${e.b-st.r>1?"s":""} pareil${e.b-st.r>1?"s":""}.` : `Ensuite : <b>T${nx.r}</b> · ${filsHTML(ne.texte)} (${ne.n})`) : "Ensuite : une étape hors tour."; }
+    else ensuite = L.copie<x.pc.fois ? `Ensuite : la ${L.copie+1}ᵉ pièce, depuis le début.` : "Ensuite : la pièce est finie.";
+    if(st.type==="etape"){
+      bouton="C'est fait ✓";
+      const avant = nx&&nx.type==="tour" ? `À faire avant le tour ${nx.r}` : x.pc.montage ? `Montage · étape ${L.local+1} sur ${len}` : "À faire";
+      corps=debut+`<section class="special"><span class="tt" style="font:800 .78rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">${avant}</span><p class="sp" style="margin:0">${filsHTML(e.texte)}</p></section>`;
+    } else { bouton="Tour fait ✓"; corps=debut+carteTour(p,x,st,e); }
+  }
+  app.innerHTML=`
+    <div class="top"><a class="ic" href="#mon-${p.imp}" aria-label="Retour au sommaire">‹</a><b>${titre}</b><button class="pat" id="notice">Notice</button></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${corps}
+    ${ensuite?`<p class="ensuite">${ensuite}</p>`:""}
+    <div class="acts ${x.fait>0?"":"seul"}">${x.fait>0?`<button class="prev" id="iprev" aria-label="Étape précédente">‹</button>`:""}<button class="done" id="${x.fini?"isuite":"inext"}">${bouton}</button></div>`;
+}
+function bougerImp(p,i,d){
+  const x=infoImp(p).pieces[i];
+  p.avance[i]=Math.min(Math.max((p.avance[i]||0)+d,0),x.tot);
+  for(let k=0;k<p.avance.length;k++) p.avance[k]=p.avance[k]||0;
+  p.coches=[]; p.maj=Date.now();
+  if(!projets.includes(p)){ projets.push(p); if(brouillon===p) brouillon=null; }
+  const I=infoImp(p);
+  if(I.fini){ projets=projets.filter(q=>q!==p); saveProjets(); vueBravo(I.P); return; }
+  saveProjets(); vuePiece(p,i); window.scrollTo(0,0);
+}
+function vueBravo(P){
+  ecranAllume(false);
+  app.dataset.projet="";
+  app.innerHTML=`<section class="round"><span class="tt">${esc(P.nom)}</span><span class="big" style="font-size:2rem">Bravo !</span>
+    <p class="expl">Tout est terminé. L'ouvrage est retiré de « En cours », le patron reste dans « Mes patrons ».</p></section>
+    <a class="go2" href="#">Retour aux patrons</a>`;
+  window.scrollTo(0,0);
+}
+function ouvrirNotice(p,i){
+  const x=infoImp(p).pieces[i], len=x.pas.length, L=ouEnEst(x), base=(L.copie-1)*len, local=x.fini?len:L.local;
+  sheet.innerHTML=`<div>
+    <div class="top"><b>${esc(x.pc.nom)} : la notice</b><button class="ic" id="fermer" aria-label="Fermer">✕</button></div>
+    <p class="hint">Touche une ligne pour y aller.</p>
+    <div class="lst">${x.pc.etapes.map((e,ei)=>{
+      const a=x.pas.findIndex(t=>t.ei===ei), b=len-1-[...x.pas].reverse().findIndex(t=>t.ei===ei);
+      const cls= local>b?"ok":(local>=a&&local<=b?"now":"");
+      const lab = e.type==="tour" ? (e.a===e.b?`T${e.a}`:`T${e.a} à T${e.b}`) : "★";
+      return `<button class="${cls}" data-saut="${base+a}"><span class="dot ${cls==="ok"?"f":""}"></span><span>${lab} · ${filsHTML(e.texte)}</span><em>${e.type==="tour"?e.n:""}</em></button>`; }).join("")}</div>
+  </div>`;
+  sheet.hidden=false; sheet.scrollTop=0; sheet.dataset.projet=p.id; sheet.dataset.piece=i;
+  const now=sheet.querySelector(".now"); if(now) now.scrollIntoView({block:"center"});
+}
+
 /* ===== Routes ===== */
 function route(){
   fermerFeuille(); aSupprimer=aSupprimer && location.hash==="#en-cours" ? aSupprimer : null;
   const h=decodeURIComponent(location.hash.slice(1));
-  if(!h.startsWith("projet-")) ecranAllume(false);
+  if(!h.startsWith("projet-")&&!h.startsWith("piece-")) ecranAllume(false);
+  if(!h.startsWith("mon-")) supprPat=null;
+  const mp=h.match(/^piece-(.+)-(\d+)$/);
   if(h.startsWith("patron-") && PATTERNS[h.slice(7)]) vueReglages(h.slice(7));
-  else if(h.startsWith("projet-") && projets.some(p=>p.id===h.slice(7))) vueProjet(projets.find(p=>p.id===h.slice(7)));
+  else if(h==="importer") vueImporter();
+  else if(h.startsWith("mon-")) ouvrirMonPatron(h.slice(4));
+  else if(mp && trouverProjet(mp[1]) && trouverProjet(mp[1]).imp) vuePiece(trouverProjet(mp[1]),+mp[2]);
+  else if(h.startsWith("projet-") && projets.some(p=>p.id===h.slice(7)&&!p.imp)) vueProjet(projets.find(p=>p.id===h.slice(7)));
   else if(h==="en-cours") vueEnCours();
   else if(h==="aide") vueAide();
   else vueAccueil();
@@ -586,11 +901,35 @@ document.addEventListener("click",async e=>{
     try{ await navigator.clipboard.writeText(txt); msg.textContent="Patron copié."; zone.hidden=true; }
     catch(err){ msg.textContent="La copie automatique est bloquée ici : sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
     return; }
+  // Patrons importés
+  if(b.id==="imp-ajouter"){ ajouterImport(); return; }
+  if(b.id==="inext"){ const p=trouverProjet(app.dataset.projet); if(p) bougerImp(p,+app.dataset.piece,1); return; }
+  if(b.id==="iprev"){ const p=trouverProjet(app.dataset.projet); if(p) bougerImp(p,+app.dataset.piece,-1); return; }
+  if(b.id==="isuite"){ location.hash=app.dataset.suite||""; return; }
+  if(b.id==="notice"){ const p=trouverProjet(app.dataset.projet); if(p) ouvrirNotice(p,+app.dataset.piece); return; }
+  if(b.dataset.saut!==undefined){ const p=trouverProjet(sheet.dataset.projet), i=+sheet.dataset.piece; if(!p) return;
+    p.avance[i]=+b.dataset.saut; bougerImp(p,i,0); fermerFeuille(); return; }
+  if(b.dataset.delpat){ const id=b.dataset.delpat;
+    if(supprPat===id){ mesPatrons=mesPatrons.filter(m=>m.id!==id); projets=projets.filter(p=>p.imp!==id); brouillon=null; supprPat=null;
+      saveMes(); saveProjets(); location.hash=""; }
+    else { supprPat=id; ouvrirMonPatron(id); }
+    return; }
+  if(b.id==="sauver"){ const txt=mesPatrons.map(m=>m.texte.trim()).join("\n\n"), msg=$("#sauve-msg"), zone=$("#sauve-zone");
+    try{ await navigator.clipboard.writeText(txt); msg.textContent="Texte copié : colle-le dans tes notes."; zone.hidden=true; }
+    catch(err){ msg.textContent="La copie automatique est bloquée ici : sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
+    return; }
   // En cours
   if(b.dataset.del){ const id=b.dataset.del;
     if(aSupprimer===id){ projets=projets.filter(p=>p.id!==id); saveProjets(); aSupprimer=null; }
     else aSupprimer=id;
     vueEnCours(); return; }
+});
+document.addEventListener("input",e=>{ if(e.target.id==="imp-texte") majApercu(); });
+document.addEventListener("change",e=>{
+  const c=e.target.dataset&&e.target.dataset.coche; if(c===undefined) return;
+  const p=trouverProjet(app.dataset.projet); if(!p) return;
+  const k=+c, set=new Set(p.coches); e.target.checked?set.add(k):set.delete(k); p.coches=[...set];
+  if(projets.includes(p)) saveProjets();
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!sheet.hidden) fermerFeuille(); });
 
