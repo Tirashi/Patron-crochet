@@ -2,9 +2,10 @@
 
 Petite application web qui génère des patrons de crochet adaptés à la taille de la tête, au crochet et à l'échantillon de la personne qui crochète.
 
-- Patrons : bonnet Link (Zelda) et bonnet rond classique.
-- Réglages : âge ou tour de tête, ajustement, longueur de la pointe, crochet (2,5 à 6 mm), échantillon (mailles et rangs pour 10 cm), pelote.
-- Résultat : nombre de mailles, tours, hauteur, laine nécessaire, patron tour par tour avec cases à cocher (avancement gardé sur l'appareil), bouton pour copier le patron.
+- Patrons : bonnet Link (Zelda) et bonnet rond classique, présentés en cartes sur l'accueil.
+- Réglages en gros boutons : âge ou tour de tête, ajustement, longueur de la pointe, crochet (2,5 à 6 mm), échantillon (mailles et rangs pour 10 cm), pelote. Le nombre de mailles, de tours, la hauteur et la laine se recalculent aussitôt.
+- Pas à pas : un tour par écran, avec la consigne expliquée en mots simples, un petit dessin qui montre où on en est, et un gros bouton « Tour fait ». L'écran reste allumé.
+- Ouvrages en cours gardés sur l'appareil, patron complet consultable et copiable, page d'aide (abréviations, cercle magique, échantillon).
 - S'installe sur le téléphone (appli PWA) et marche hors ligne.
 
 ## Adresse
@@ -24,8 +25,7 @@ Réglages du dépôt → Pages → *Deploy from a branch* → branche `main`, do
 ## Crédits
 | Ressource | Créateur | Licence | Source |
 |---|---|---|---|
-| Police Bricolage Grotesque | Mathieu Triay | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) |
-| Police Inter | Rasmus Andersson | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/Inter) |
+| Police Nunito | Vernon Adams, Cyreal, Jacques Le Bailly | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nunito) |
 | Police IBM Plex Mono | IBM (Mike Abbink, Bold Monday) | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/IBM+Plex+Mono) |
 
 Les patrons sont calculés par l'application (aucun patron publié n'a été repris). « The Legend of Zelda » et Link appartiennent à Nintendo ; le bonnet n'en est qu'une évocation.

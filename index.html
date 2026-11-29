@@ -2,167 +2,154 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2c7a3e">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6f43" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e2a1d" media="(prefers-color-scheme: dark)">
 <title>Atelier crochet</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Nunito:wght@400;600;700;900&display=swap">
 <style>
-/* Mise en page : colonne de réglages à gauche, patron à droite ; une seule colonne sur téléphone. */
+/* Mise en page : une colonne d'appli (520 px au plus), accueil en cartes (maquette 1, C), réglages et pas à pas (maquette 1, A). */
 :root{
-  --bg:#f1f5ef; --surface:#ffffff; --fg:#1a2a1d; --muted:#586a5c; --line:#d3ded1;
-  --accent:#2c7a3e; --accent-ink:#ffffff; --accent-soft:#dcebd8; --warn:#8a5a00; --warn-soft:#f6ead0;
-  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
-  --font-body:"Inter",system-ui,sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --bg:#edf2ee; --card:#ffffff; --ink:#15241a; --mut:#5e6f63; --soft:#dcebe0; --line:#d4e0d7;
+  --acc:#1f6f43; --acc-ink:#ffffff; --gold:#e3b23c; --gold-ink:#1b1606;
+  --primary:#1f6f43; --primary-ink:#ffffff; --sum:#15241a; --sum-ink:#ffffff; --warn:#8a5a00; --warn-soft:#f6ead0;
+  --card-ink:#16211a;
+  --font:"Nunito",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#111912; --surface:#1a251c; --fg:#e5efe4; --muted:#9db3a1; --line:#2c3c30;
-    --accent:#6fcf82; --accent-ink:#0d1a10; --accent-soft:#213a27; --warn:#e8c06a; --warn-soft:#3a3018;
-    color-scheme:dark;
-  }
-}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e2a1d; --card:#173a29; --ink:#f1f6ee; --mut:#a9c3b2; --soft:#21462f; --line:#245039;
+  --acc:#5cbf6e; --acc-ink:#0c2316; --gold:#f0c24b; --gold-ink:#1b1606;
+  --primary:#f0c24b; --primary-ink:#1b1606; --sum:#081a11; --sum-ink:#f1f6ee; --warn:#f0c24b; --warn-soft:#3a3418;
+  color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111912; --surface:#1a251c; --fg:#e5efe4; --muted:#9db3a1; --line:#2c3c30;
-  --accent:#6fcf82; --accent-ink:#0d1a10; --accent-soft:#213a27; --warn:#e8c06a; --warn-soft:#3a3018;
-  color-scheme:dark;
-}
+  --bg:#0e2a1d; --card:#173a29; --ink:#f1f6ee; --mut:#a9c3b2; --soft:#21462f; --line:#245039;
+  --acc:#5cbf6e; --acc-ink:#0c2316; --gold:#f0c24b; --gold-ink:#1b1606;
+  --primary:#f0c24b; --primary-ink:#1b1606; --sum:#081a11; --sum-ink:#f1f6ee; --warn:#f0c24b; --warn-soft:#3a3418;
+  color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0}
-body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font-body);
-  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1080px;margin:0 auto;display:grid;gap:24px}
-h1,h2,h3{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
-h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700}
-h2{font-size:1.3rem;font-weight:700}
-h3{font-size:1rem;font-weight:600}
-.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
-.layout{display:grid;gap:24px;align-items:start}
-@media(min-width:880px){.layout{grid-template-columns:320px minmax(0,1fr)}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px}
-.field{display:grid;gap:6px;min-width:0}
-.field>label,.field>.lbl{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-select,input[type=number]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;width:100%}
-select:focus-visible,input:focus-visible,button:focus-visible,.seg input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{display:grid;place-items:center;min-height:44px;padding:0 8px;text-align:center;font-size:.9rem;cursor:pointer;font-weight:500;border-left:1px solid var(--line)}
-.seg label:first-of-type{border-left:0}
-.seg input:checked+label{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.hint{font-size:.85rem;color:var(--muted);margin:0}
-.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:0}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.chip{background:var(--accent-soft);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
-.chip b{font-family:var(--font-display);font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.chip span{font-size:.8rem;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
-.card ul,.card ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
-.abbr{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:.95rem}
-.abbr dt{font-family:var(--font-mono);font-weight:500}
-.abbr dd{margin:0;color:var(--muted)}
-.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
-.bar{flex:1 1 140px;height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;font-weight:600;font-size:.9rem;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.steps li{border-top:1px solid var(--line)}
-.steps li:first-child{border-top:0}
-.step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;min-height:52px}
-.step input{width:22px;height:22px;accent-color:var(--accent);margin:0}
-.step .t{font-family:var(--font-mono);font-weight:500;color:var(--accent)}
-.step .x{font-family:var(--font-mono);font-size:.95rem;overflow-wrap:anywhere}
-.step .n{font-family:var(--font-mono);font-size:.85rem;color:var(--muted);background:var(--bg);border-radius:99px;padding:2px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.step:has(input:checked){background:var(--accent-soft)}
-.step:has(input:checked) .x{color:var(--muted);text-decoration:line-through}
-.sep{background:var(--bg);padding:6px 14px;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-textarea{width:100%;min-height:160px;font:.85rem var(--font-mono);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);
+  padding-block:12px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.avec-nav{padding-bottom:96px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;display:grid;gap:16px}
+h1{font:900 2rem/1.05 var(--font);margin:0;text-wrap:balance}
+h2{font:900 1.2rem/1.2 var(--font);margin:0}
+.mut{color:var(--mut);margin:0}
+.hint{color:var(--mut);margin:0;font-size:.85rem}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:.9rem;margin:0}
+
+/* Accueil (C) */
+.hd{display:grid;gap:2px;padding-top:8px}
+.encours{background:var(--card);border-radius:20px;padding:14px 16px;display:grid;gap:8px}
+.encours .l{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gold{color:var(--acc);font-weight:900;white-space:nowrap}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gold{color:var(--gold)}}
+:root[data-theme="dark"] .gold{color:var(--gold)}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .25s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border-radius:20px;padding:12px;display:grid;gap:4px;color:var(--card-ink);min-height:156px;align-content:end;position:relative;background:var(--c)}
+.card b{font:900 1rem/1.15 var(--font);padding-right:4px}
+.card small{font-size:.78rem;opacity:.78}
+.card svg{position:absolute;top:10px;right:10px}
+.card.soon{opacity:.72}
+.tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.16);border-radius:99px;padding:1px 9px;font-size:.68rem;font-weight:700}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3,1fr);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.nav a{display:grid;place-items:center;gap:2px;min-height:52px;font-size:.8rem;font-weight:700;color:var(--mut);border-radius:12px}
+.nav a svg{width:22px;height:22px}
+.nav a.on{color:var(--ink)}
+.nav a.on svg{color:var(--acc)}
+.pj{display:grid;gap:6px}
+.pj .del{justify-self:end;font-size:.85rem;font-weight:700;color:var(--mut);min-height:40px;padding:0 10px}
+.pj .del.sur{color:#c8323c}
+.vide{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:10px}
+
+/* Barre du haut */
+.top{display:flex;align-items:center;gap:10px}
+.top b{font:900 1.15rem/1.2 var(--font);flex:1;min-width:0}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:1.35rem;line-height:1;flex:none}
+
+/* Réglages (A) */
+.q{font:800 .78rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:4px 0 -8px}
+.pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pill,.hook{background:var(--card);border-radius:12px;min-height:48px;display:grid;place-items:center;align-content:center;font-weight:800;font-size:.95rem;line-height:1.1}
+.pill small,.hook small{display:block;font-size:.65rem;font-weight:600;color:var(--mut)}
+.hooks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hook{min-height:56px;font-size:1.15rem;font-weight:900}
+.pill.on,.hook.on{background:var(--acc);color:var(--acc-ink)}
+.pill.on small,.hook.on small{color:var(--acc-ink);opacity:.8}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:40px;border-radius:9px;font-weight:700;font-size:.92rem}
+.seg button.on{background:var(--soft)}
+.steppers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stp{background:var(--card);border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.stp button{width:36px;height:36px;border-radius:50%;background:var(--soft);font-weight:900;font-size:1.1rem;flex:none}
+.stp b{font:900 1.3rem/1 var(--font);text-align:center;font-variant-numeric:tabular-nums}
+.stp b small{display:block;font-size:.68rem;font-weight:600;color:var(--mut);margin-top:3px}
+.stp.seul{grid-column:1/-1}
+.sum{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--sum);color:var(--sum-ink);border-radius:22px;padding:14px 16px;display:grid;gap:10px;margin-top:4px}
+.sum .n{display:flex;justify-content:space-between;gap:6px;font:900 1.05rem/1.1 var(--font);font-variant-numeric:tabular-nums}
+.sum .n small{display:block;font-size:.7rem;font-weight:600;opacity:.72}
+.go{background:var(--gold);color:var(--gold-ink);border-radius:14px;min-height:50px;font:900 1.05rem var(--font);width:100%}
+
+/* Pas à pas (A) */
+.round{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:6px}
+.round .tt{font:800 .78rem var(--font);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.round .big{font:900 2.7rem/1 var(--font)}
+.round .ins{font:500 1.35rem/1.25 var(--mono);color:var(--acc);overflow-wrap:anywhere}
+.round .expl{margin:2px 0 0;color:var(--mut)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:99px;padding:4px 12px;font-weight:700;font-size:.9rem;justify-self:start}
+.serie{margin:0;font-size:.88rem;font-weight:700;color:var(--ink)}
+.vis{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px}
+.vis p{margin:0;font-size:.9rem;color:var(--mut)}
+.vis b{color:var(--ink)}
+.ensuite{font-size:.9rem;color:var(--mut);margin:0;padding:0 4px}
+.ensuite b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.acts{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:60px 1fr;gap:10px;padding-top:6px}
+.acts.seul{grid-template-columns:1fr}
+.acts button{min-height:62px;border-radius:18px;font:900 1.15rem var(--font)}
+.acts .prev{background:var(--card);border:1px solid var(--line);font-size:1.7rem}
+.acts .done{background:var(--primary);color:var(--primary-ink)}
+.bloc{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:10px}
+.bloc ul,.bloc ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.abbr{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.abbr dt{font-family:var(--mono)}
+.abbr dd{margin:0;color:var(--mut)}
+
+/* Patron complet (feuille) */
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet>div{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.lst{background:var(--card);border-radius:16px;overflow:hidden;display:grid}
+.lst button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);text-align:left;font-size:.92rem}
+.lst button:first-child{border-top:0}
+.lst .ok span:nth-child(2){color:var(--mut);text-decoration:line-through}
+.lst .now{background:var(--soft);font-weight:800}
+.lst em{font-style:normal;color:var(--mut);font-size:.8rem;font-variant-numeric:tabular-nums}
+.lst .sec{padding:6px 14px;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:var(--bg);border-top:1px solid var(--line)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut)}
+.dot.f{background:var(--gold);border-color:var(--gold)}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
+textarea{width:100%;min-height:160px;font:.85rem var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
-
-<div class="wrap">
-  <header>
-    <h1>Atelier crochet</h1>
-    <p class="sub">Choisis l'âge ou le tour de tête, ton crochet et ton échantillon : le patron se recalcule, tour par tour.</p>
-  </header>
-
-  <div class="layout">
-    <form class="panel" id="reglages" onsubmit="return false" aria-label="Réglages du patron">
-      <div class="field" id="f-pat">
-        <label for="pat">Patron</label>
-        <select id="pat"></select>
-      </div>
-
-      <div class="field">
-        <span class="lbl">Taille de la tête</span>
-        <div class="seg" role="radiogroup" aria-label="Façon de donner la taille">
-          <input type="radio" name="mode" id="mode-age" value="age"><label for="mode-age">Par âge</label>
-          <input type="radio" name="mode" id="mode-head" value="head"><label for="mode-head">Tour de tête</label>
-        </div>
-      </div>
-      <div class="field" id="f-age">
-        <label for="age">Âge</label>
-        <select id="age"></select>
-      </div>
-      <div class="field" id="f-head" hidden>
-        <label for="head">Tour de tête (cm)</label>
-        <input type="number" id="head" min="40" max="68" step="0.5" inputmode="decimal">
-        <p class="hint">Mesure au-dessus des sourcils et des oreilles, ruban à plat.</p>
-      </div>
-
-      <div class="field">
-        <label for="ease">Ajustement</label>
-        <select id="ease">
-          <option value="-2">Bien ajusté (−2 cm)</option>
-          <option value="-1">Normal (−1 cm)</option>
-          <option value="1">Ample (+1 cm)</option>
-        </select>
-      </div>
-
-      <div class="field" id="f-pointe">
-        <label for="pointe">Longueur de la pointe</label>
-        <select id="pointe">
-          <option value="3">Courte</option>
-          <option value="4">Moyenne</option>
-          <option value="5">Longue</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="hook">Crochet</label>
-        <select id="hook"></select>
-      </div>
-      <div class="field">
-        <span class="lbl">Échantillon pour 10 cm</span>
-        <div class="row2">
-          <div class="field"><label for="st" style="text-transform:none;letter-spacing:0">mailles</label><input type="number" id="st" min="8" max="30" step="0.5" inputmode="decimal"></div>
-          <div class="field"><label for="rows" style="text-transform:none;letter-spacing:0">rangs</label><input type="number" id="rows" min="8" max="35" step="0.5" inputmode="decimal"></div>
-        </div>
-        <p class="hint">Prérempli d'après le crochet. Remplace par ce que tu mesures sur ton carré de 12 × 12 cm.</p>
-      </div>
-
-      <div class="field">
-        <span class="lbl">Ta pelote</span>
-        <div class="row2">
-          <div class="field"><label for="ballg" style="text-transform:none;letter-spacing:0">grammes</label><input type="number" id="ballg" min="10" max="500" step="5" inputmode="numeric"></div>
-          <div class="field"><label for="ballm" style="text-transform:none;letter-spacing:0">mètres</label><input type="number" id="ballm" min="20" max="1000" step="5" inputmode="numeric"></div>
-        </div>
-      </div>
-    </form>
-
-    <main id="out" style="display:grid;gap:20px;min-width:0"></main>
-  </div>
-</div>
+<main id="app"></main>
+<nav class="nav" id="nav" hidden aria-label="Navigation"></nav>
+<div class="sheet" id="sheet" hidden></div>
 
 <script>
-/* ===== Logique pure (testée hors navigateur) ===== */
+/* ===== Logique pure (testée hors navigateur par outils/verifications.js) ===== */
 const HOOKS = { // crochet (mm) : [mailles/10 cm, rangs/10 cm, laine indicative]
   "2.5":[23,26,"fine (catégorie 2)"], "3":[21,23,"fine à DK (catégories 2-3)"],
   "3.5":[19,21,"DK (catégorie 3)"], "4":[17,19,"DK ou worsted (catégories 3-4)"],
@@ -205,10 +192,10 @@ function genBeanie(p){
 }
 
 const PATTERNS = {
-  link:{ nom:"Bonnet Link (Zelda)", pointe:true, gen:genLink,
-    resume:"Bonnet pointu et souple, travaillé en spirale depuis la pointe." },
-  rond:{ nom:"Bonnet rond classique", pointe:false, gen:genBeanie,
-    resume:"Bonnet simple : un disque plat, puis un tour de tête droit." }
+  link:{ nom:"Bonnet Link", pointe:true, gen:genLink, vue:"cone",
+    resume:"Bonnet pointu et souple, façon Zelda, travaillé en spirale depuis la pointe." },
+  rond:{ nom:"Bonnet rond", pointe:false, gen:genBeanie, vue:"rond",
+    resume:"Bonnet simple : un disque plat pour le dessus, puis le tour de tête tout droit." }
 };
 
 function compute(s){
@@ -234,187 +221,375 @@ function compute(s){
   const alt = [N-6,N+6].map(n=>({n,circ:n*10/s.st}));
   return {pat,head,target,N,circ,k,band,res,height,metres,balls,grams,alt};
 }
-if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS};
+
+// Un élément par tour : {r: numéro du tour, li: indice de la ligne, k: rang dans la série, of: taille de la série}
+function expand(lines){
+  const out=[];
+  lines.forEach((l,i)=>{
+    const m=l.t.match(/^T(\d+)(?: à T(\d+))?$/), a=+m[1], b=+(m[2]||m[1]);
+    for(let r=a;r<=b;r++) out.push({r, li:i, k:r-a+1, of:b-a+1});
+  });
+  return out;
+}
+
+// Type d'une ligne et son explication en mots simples
+function kind(l,i){ return i===0 ? "depart" : l.fin ? "fin" : l.inc ? "aug" : "simple"; }
+const KIND_LABEL={depart:"Départ", aug:"Tour d'augmentations", simple:"Tour simple", fin:"Dernier tour"};
+function explain(l,i){
+  const kd=kind(l,i);
+  if(kd==="depart") return "Fais un cercle magique et crochète 6 mailles serrées dedans, puis serre le cercle. Plus facile : 2 mailles en l'air, puis 6 mailles serrées dans la première.";
+  if(kd==="fin") return "Fais 1 maille coulée dans chaque maille pour un bord net. Coupe le fil en laissant 15 cm et tire-le dans la dernière boucle.";
+  if(kd==="simple") return "Fais 1 maille serrée dans chaque maille, sans augmenter.";
+  const m=(l.n-6)/6;
+  if(m===1) return "Fais 2 mailles serrées dans chaque maille du tour.";
+  const s=m-1>1?"s":"";
+  return `Fais ${m-1} maille${s} serrée${s}, puis 2 mailles serrées dans la maille suivante. Recommence 6 fois.`;
+}
+if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS,PATTERNS,expand,explain,kind};
 </script>
 
 <script>
 /* ===== Interface ===== */
 const $=s=>document.querySelector(s);
+const app=$("#app"), nav=$("#nav"), sheet=$("#sheet");
 const fmt=(x,d=1)=>(+x).toFixed(d).replace(".",",");
+const fmtN=x=>fmt(x, Number.isInteger(+x)?0:1);
+const store={
+  get(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
 const DEF={pat:"link",mode:"age",age:"8 ans",head:52,ease:-1,hook:"4",st:17,rows:19,pointe:"4",ballg:50,ballm:120};
-let S=Object.assign({},DEF);
-try{ const v=JSON.parse(localStorage.getItem("crochet-reglages")||"null"); if(v&&typeof v==="object") S=Object.assign(S,v); }catch(e){}
-if(!PATTERNS[S.pat]) S.pat="link";
-if(!AGES.some(a=>a[0]===S.age)) S.age=DEF.age;
-S.ease=+S.ease; S.pointe=String(S.pointe);
+const HOOK_ORDRE=["2.5","3","3.5","4","4.5","5","5.5","6"];
+const LIMITES={head:[40,68],st:[8,30],rows:[8,35],ballg:[10,500],ballm:[20,1000]};
+function propre(r){
+  r=Object.assign({},DEF,r&&typeof r==="object"?r:{});
+  if(!PATTERNS[r.pat]) r.pat=DEF.pat;
+  if(!AGES.some(a=>a[0]===r.age)) r.age=DEF.age;
+  if(!HOOKS[r.hook]) r.hook=DEF.hook;
+  if(r.mode!=="head") r.mode="age";
+  r.ease=[-2,-1,1].includes(+r.ease)?+r.ease:-1;
+  r.pointe=["3","4","5"].includes(String(r.pointe))?String(r.pointe):"4";
+  for(const [k,[a,b]] of Object.entries(LIMITES)){ const v=+r[k]; r[k]=v>=a&&v<=b?v:DEF[k]; }
+  return r;
+}
+let reg=propre(store.get("crochet-reglages",{}));
+let projets=store.get("crochet-projets",[]);
+if(!Array.isArray(projets)) projets=[];
+projets=projets.filter(p=>p&&p.id&&p.reg).map(p=>({...p,reg:propre(p.reg),etape:+p.etape||0}));
+const saveReg=()=>store.set("crochet-reglages",reg);
+const saveProjets=()=>store.set("crochet-projets",projets);
 
-let progress={};
-try{ progress=JSON.parse(localStorage.getItem("crochet-avancement")||"{}")||{}; }catch(e){}
-function saveS(){ try{localStorage.setItem("crochet-reglages",JSON.stringify(S));}catch(e){} }
-function saveP(){ try{localStorage.setItem("crochet-avancement",JSON.stringify(progress));}catch(e){} }
+/* Illustrations des cartes */
+const CARDS={
+  link:{couleur:"#5cbf6e",niveau:"Débutant",svg:`<svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><path d="M30 2 C26 20 16 40 6 54 L50 54 C44 40 36 22 30 2Z" fill="#1e7a37"/><rect x="5" y="52" width="46" height="8" rx="4" fill="#145a28"/></svg>`},
+  rond:{couleur:"#f29c5c",niveau:"Débutant",svg:`<svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><circle cx="28" cy="10" r="8" fill="#fff4e6"/><path d="M6 50 C6 26 16 16 28 16 C40 16 50 26 50 50Z" fill="#c25e1c"/><rect x="4" y="46" width="48" height="12" rx="5" fill="#9c4512"/></svg>`}
+};
+const BIENTOT=[
+  {nom:"Écharpe",couleur:"#7fb3e8",niveau:"Débutant",svg:`<svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><rect x="18" y="4" width="18" height="56" rx="4" fill="#2f6fb3"/><rect x="18" y="16" width="18" height="6" fill="#d9ebff"/><rect x="18" y="38" width="18" height="6" fill="#d9ebff"/></svg>`},
+  {nom:"Carré de grand-mère",couleur:"#ef93b5",niveau:"Facile",svg:`<svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true"><rect x="8" y="10" width="40" height="40" rx="4" fill="#b8336a"/><rect x="16" y="18" width="24" height="24" rx="3" fill="#ffe08a"/><rect x="23" y="25" width="10" height="10" rx="2" fill="#5cbf6e"/></svg>`}
+];
+const ICONES={
+  patrons:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,
+  encours:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="13" r="7"/><path d="M6 10c3 2 7 2 10-1M5 14c3 2 8 2 12-1M15 7l5-4"/></svg>`,
+  aide:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>`
+};
 
-/* Remplissage des listes */
-$("#pat").innerHTML=Object.entries(PATTERNS).map(([id,p])=>`<option value="${id}">${p.nom}</option>`).join("");
-$("#age").innerHTML=AGES.map(a=>`<option>${a[0]}</option>`).join("");
-$("#hook").innerHTML=Object.keys(HOOKS).map(h=>`<option value="${h}">${h.replace(".",",")} mm</option>`).join("");
-
-function syncForm(){
-  $("#pat").value=S.pat; $("#mode-age").checked=S.mode==="age"; $("#mode-head").checked=S.mode==="head";
-  $("#age").value=S.age; $("#head").value=S.head; $("#ease").value=String(S.ease);
-  $("#pointe").value=S.pointe; $("#hook").value=S.hook; $("#st").value=S.st; $("#rows").value=S.rows;
-  $("#ballg").value=S.ballg; $("#ballm").value=S.ballm;
-  $("#f-age").hidden=S.mode!=="age"; $("#f-head").hidden=S.mode!=="head";
-  $("#f-pointe").hidden=!PATTERNS[S.pat].pointe;
+/* Outils d'affichage */
+function pourQui(r){ return r.mode==="age" ? r.age : fmtN(r.head)+" cm de tour"; }
+function etat(p){
+  const c=compute(p.reg), R=c.res.rounds, s=p.etape;
+  const pct=Math.round(100*Math.min(Math.max(s,0),R)/R);
+  const coin = s>R ? (s>R+1?"Fini":"Finitions") : `T${Math.max(s,1)} / ${R}`;
+  const suite = s===0 ? "Commencer →" : s<=R ? `Reprendre au tour ${s} →` : s===R+1 ? "Reprendre aux finitions →" : "Terminé, bravo !";
+  return {c,R,pct,coin,suite};
+}
+function carteProjet(p){
+  const e=etat(p);
+  return `<a class="encours" href="#projet-${p.id}">
+    <div class="l"><b>${PATTERNS[p.reg.pat].nom} · ${pourQui(p.reg)}</b><span class="gold">${e.coin}</span></div>
+    <div class="bar"><i style="width:${e.pct}%"></i></div>
+    <span class="mut">${e.suite}</span></a>`;
+}
+function montrerNav(vue){
+  const items=[["","patrons","Patrons"],["en-cours","encours","En cours"],["aide","aide","Aide"]];
+  nav.hidden=!vue; document.body.classList.toggle("avec-nav",!!vue);
+  if(vue) nav.innerHTML=items.map(([h,i,l])=>`<a href="#${h}" class="${vue===i?"on":""}" ${vue===i?'aria-current="page"':""}>${ICONES[i]}${l}</a>`).join("");
 }
 
-function sig(c){ return [S.pat,c.N,c.k,c.band,c.res.rounds].join("|"); }
+/* Garder l'écran allumé pendant le pas à pas */
+let verrou=null, veutVerrou=false;
+async function ecranAllume(oui){
+  veutVerrou=oui;
+  try{
+    if(oui && !verrou && navigator.wakeLock){ verrou=await navigator.wakeLock.request("screen"); verrou.addEventListener("release",()=>{verrou=null;}); }
+    if(!oui && verrou){ await verrou.release(); verrou=null; }
+  }catch(e){ verrou=null; }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&veutVerrou) ecranAllume(true); });
 
-function toText(c){
-  const L=[PATTERNS[S.pat].nom.toUpperCase(),
-    `Tour de tête ${fmt(c.head)} cm, ${c.N} mailles au plus large (≈ ${fmt(c.circ)} cm)`,
-    `Crochet ${S.hook.replace(".",",")} mm, échantillon ${fmt(S.st)} mailles et ${fmt(S.rows)} rangs pour 10 cm`,
+/* ===== Accueil ===== */
+function vueAccueil(){
+  montrerNav("patrons");
+  const dernier=[...projets].sort((a,b)=>b.maj-a.maj)[0];
+  app.innerHTML=`
+    <header class="hd"><h1>Atelier crochet</h1><p class="mut">Que crochète-t-on aujourd'hui ?</p></header>
+    ${dernier?carteProjet(dernier):""}
+    <div class="grid">
+      ${Object.keys(PATTERNS).map(id=>{ const c=compute({...reg,pat:id}); const C=CARDS[id];
+        return `<a class="card" href="#patron-${id}" style="--c:${C.couleur}">${C.svg}<b>${PATTERNS[id].nom}</b><small>${C.niveau} · ${c.res.rounds} tours</small></a>`; }).join("")}
+      ${BIENTOT.map(b=>`<div class="card soon" style="--c:${b.couleur}" aria-disabled="true"><span class="tag">Bientôt</span>${b.svg}<b>${b.nom}</b><small>${b.niveau}</small></div>`).join("")}
+    </div>`;
+}
+
+/* ===== En cours ===== */
+let aSupprimer=null;
+function vueEnCours(){
+  montrerNav("encours");
+  const liste=[...projets].sort((a,b)=>b.maj-a.maj);
+  app.innerHTML=`
+    <header class="hd"><h1>En cours</h1><p class="mut">Tes ouvrages, avec le tour où tu t'es arrêté.</p></header>
+    ${liste.length? liste.map(p=>`<div class="pj">${carteProjet(p)}
+      <button class="del ${aSupprimer===p.id?"sur":""}" data-del="${p.id}">${aSupprimer===p.id?"Confirmer la suppression":"Supprimer"}</button></div>`).join("")
+    : `<div class="vide"><b>Aucun ouvrage pour l'instant.</b><p class="mut">Choisis un patron, règle la taille, puis appuie sur « Commencer ».</p><a class="btn" style="display:grid;place-items:center" href="#">Voir les patrons</a></div>`}`;
+}
+
+/* ===== Aide ===== */
+function vueAide(){
+  montrerNav("aide");
+  app.innerHTML=`
+    <header class="hd"><h1>Aide</h1><p class="mut">Les bases pour suivre un patron.</p></header>
+    <section class="bloc"><h2>Abréviations</h2>
+      <dl class="abbr"><dt>ml</dt><dd>maille en l'air</dd><dt>ms</dt><dd>maille serrée</dd><dt>aug</dt><dd>augmentation : 2 ms dans la même maille</dd><dt>mc</dt><dd>maille coulée</dd><dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd><dt>(18)</dt><dd>nombre de mailles à la fin du tour</dd></dl></section>
+    <section class="bloc"><h2>Lire une ligne de patron</h2>
+      <p class="mut" style="margin:0"><b style="font-family:var(--mono);color:var(--ink)">T9 : (1 ms, aug) × 6 (18)</b> veut dire : au tour 9, fais 1 maille serrée, puis 2 mailles serrées dans la maille suivante, et recommence 6 fois. À la fin du tour, tu dois avoir 18 mailles.</p></section>
+    <section class="bloc"><h2>Le cercle magique</h2>
+      <ol><li>Enroule le fil autour de deux doigts pour former une boucle.</li><li>Pique dans la boucle, ramène le fil, puis fais 1 maille en l'air pour bloquer.</li><li>Crochète 6 mailles serrées dans la boucle.</li><li>Tire sur le bout du fil pour fermer le cercle.</li></ol>
+      <p class="hint">Plus facile : 2 mailles en l'air, puis 6 mailles serrées dans la première.</p></section>
+    <section class="bloc"><h2>L'échantillon</h2>
+      <p class="mut" style="margin:0">Crochète un carré de mailles serrées de 12 × 12 cm, puis compte les mailles et les rangs sur 10 cm, au milieu. Entre ces deux nombres dans les réglages : c'est ce qui donne la bonne taille. Les valeurs proposées pour chaque crochet sont des estimations.</p></section>
+    <section class="bloc"><h2>Travailler en spirale</h2>
+      <p class="mut" style="margin:0">On ne ferme pas les tours. Pose un marqueur (ou un bout de fil de couleur) dans la première maille du tour et remonte-le à chaque tour pour ne pas te perdre.</p></section>`;
+}
+
+/* ===== Réglages ===== */
+function stepper(cle,label,seul){
+  const pas = cle==="ballg"||cle==="ballm" ? 5 : 0.5;
+  return `<div class="stp ${seul?"seul":""}"><button data-step="${cle}" data-d="-${pas}" aria-label="Moins">−</button><b>${fmtN(reg[cle])}<small>${label}</small></b><button data-step="${cle}" data-d="${pas}" aria-label="Plus">+</button></div>`;
+}
+function vueReglages(id){
+  montrerNav(null); reg.pat=id;
+  const c=compute(reg), P=PATTERNS[id], diff=c.circ-c.target;
+  const court=l=>l==="Adulte (grande tête)"?"Adulte +":l.replace(" ans","");
+  app.innerHTML=`
+    <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>${P.nom}</b><a class="ic" href="#aide" aria-label="Aide">?</a></div>
+    <p class="mut">${P.resume}</p>
+    <div class="q">Pour qui ?</div>
+    <div class="pills">${AGES.map(([l])=>`<button class="pill ${reg.mode==="age"&&reg.age===l?"on":""}" data-age="${l}">${court(l)}${/ ans$/.test(l)?"<small>ans</small>":""}</button>`).join("")}
+      <button class="pill ${reg.mode==="head"?"on":""}" data-age="cm">cm<small>mesuré</small></button></div>
+    ${reg.mode==="head"?`<div class="steppers">${stepper("head","tour de tête (cm)",true)}</div><p class="hint">Mesure au-dessus des sourcils et des oreilles, ruban à plat.</p>`:""}
+    <div class="q">Ajustement</div>
+    <div class="seg">${[[-2,"Ajusté"],[-1,"Normal"],[1,"Ample"]].map(([v,l])=>`<button data-ease="${v}" class="${reg.ease===v?"on":""}">${l}</button>`).join("")}</div>
+    <div class="q">Ton crochet</div>
+    <div class="hooks">${HOOK_ORDRE.map(h=>`<button data-hook="${h}" class="hook ${reg.hook===h?"on":""}">${h.replace(".",",")}<small>mm</small></button>`).join("")}</div>
+    <div class="q">Ton échantillon · 10 cm</div>
+    <div class="steppers">${stepper("st","mailles")}${stepper("rows","rangs")}</div>
+    <p class="hint">Prérempli d'après ton crochet (estimation). Mesure ton carré d'essai et corrige.</p>
+    ${P.pointe?`<div class="q">Pointe</div><div class="seg">${[["3","Courte"],["4","Moyenne"],["5","Longue"]].map(([v,l])=>`<button data-pointe="${v}" class="${reg.pointe===v?"on":""}">${l}</button>`).join("")}</div>`:""}
+    <div class="q">Ta pelote</div>
+    <div class="steppers">${stepper("ballg","grammes")}${stepper("ballm","mètres")}</div>
+    ${Math.abs(diff)>2.5?`<p class="note">Avec cet échantillon, le plus proche est ${c.N} mailles, soit ${fmt(c.circ)} cm de tour : ${fmt(Math.abs(diff))} cm ${diff>0?"de plus":"de moins"} que visé. Essaie un autre ajustement.</p>`:""}
+    <div class="sum">
+      <div class="n"><span>${c.N}<small>mailles</small></span><span>${c.res.rounds}<small>tours</small></span><span>≈ ${fmt(c.height,0)} cm<small>de haut</small></span><span>${c.metres} m<small>${c.balls} pelote${c.balls>1?"s":""}</small></span></div>
+      <button class="go" id="go">Commencer</button>
+    </div>`;
+}
+
+/* ===== Pas à pas ===== */
+function svgVue(p,c,tours,s){
+  const R=c.res.rounds, N=c.N, nOf=i=>c.res.lines[tours[i].li].n, cur=Math.min(Math.max(s,1),R);
+  if(PATTERNS[p.reg.pat].vue==="cone"){
+    const y=r=>6+r/R*106, hw=n=>n/N*38;
+    const forme=lim=>{ const L=[], Rt=[]; for(let i=0;i<lim;i++){ L.push(`${(48-hw(nOf(i))).toFixed(1)},${y(i+1).toFixed(1)}`); Rt.unshift(`${(48+hw(nOf(i))).toFixed(1)},${y(i+1).toFixed(1)}`); } return "48,4 "+L.concat(Rt).join(" "); };
+    const yc=y(cur), w=hw(nOf(cur-1));
+    return `<svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true">
+      <polygon points="${forme(R)}" style="fill:var(--soft)"/>
+      ${s>0?`<polygon points="${forme(cur)}" style="fill:var(--acc)" opacity=".55"/>`:""}
+      ${s>0&&s<=R?`<line x1="${48-w-3}" y1="${yc}" x2="${48+w+3}" y2="${yc}" style="stroke:var(--gold)" stroke-width="5" stroke-linecap="round"/>`:""}</svg>`;
+  }
+  const M=N/6;
+  if(cur<=M && s<=R){
+    const rr=cur/M*44;
+    return `<svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true">
+      <circle cx="48" cy="60" r="44" style="fill:var(--soft)"/>
+      ${s>0?`<circle cx="48" cy="60" r="${rr.toFixed(1)}" style="fill:var(--acc)" opacity=".55"/><circle cx="48" cy="60" r="${rr.toFixed(1)}" fill="none" style="stroke:var(--gold)" stroke-width="4"/>`:""}</svg>`;
+  }
+  const h=Math.min(cur,R)/R*104;
+  return `<svg viewBox="0 0 96 120" width="96" height="120" aria-hidden="true">
+    <defs><clipPath id="cb"><path d="M8 112 V44 C8 18 28 8 48 8 C68 8 88 18 88 44 V112 Z"/></clipPath></defs>
+    <path d="M8 112 V44 C8 18 28 8 48 8 C68 8 88 18 88 44 V112 Z" style="fill:var(--soft)"/>
+    <rect x="0" y="8" width="96" height="${h.toFixed(1)}" clip-path="url(#cb)" style="fill:var(--acc)" opacity=".55"/>
+    ${s<=R?`<line x1="5" y1="${(8+h).toFixed(1)}" x2="91" y2="${(8+h).toFixed(1)}" style="stroke:var(--gold)" stroke-width="5" stroke-linecap="round"/>`:""}</svg>`;
+}
+function texteVue(p,c,l,s){
+  const R=c.res.rounds, pos=s/R;
+  if(l.fin) return "<b>Dernier tour</b> : le bord du bonnet.";
+  if(PATTERNS[p.reg.pat].vue==="cone"){
+    if(!l.inc && l.n===c.N && s>1) return "<b>Tu es dans le bas du bonnet</b> : on monte tout droit, sans augmenter.";
+    return `<b>Tu es ici</b>, ${pos<.33?"près de la pointe":pos<.66?"au milieu du cône":"en bas du cône"}. Le bonnet s'élargit d'un tour d'augmentations tous les ${c.k} tours.`;
+  }
+  if(l.inc||s===1) return "<b>Tu fais le dessus du bonnet</b> : un disque plat qui grandit à chaque tour (vu d'en haut).";
+  return "<b>Tu montes le tour de tête</b>, sans augmenter (vu de côté).";
+}
+function finitionsListe(pat){
+  return pat==="link"
+    ? ["Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.","Pour que la pointe retombe sur le côté comme dans le jeu, pose le bonnet sur une tête (ou un bol) et couds la pointe contre le côté avec 2 ou 3 points discrets.","Pour une pointe plus ferme, glisse un peu de bourre dans les 10 derniers centimètres."]
+    : ["Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.","Option : un pompon au sommet, ou un revers en repliant les 4 derniers centimètres."];
+}
+function materiel(p,c){
+  return `<ul>
+    <li><b>Crochet</b> de ${p.reg.hook.replace(".",",")} mm.</li>
+    <li><b>Laine</b> ${p.reg.pat==="link"?"verte":"de la couleur de ton choix"}, ${HOOKS[p.reg.hook][2]} : environ ${c.metres} m, soit ${c.balls} pelote${c.balls>1?"s":""} de ${p.reg.ballg} g (${p.reg.ballm} m).</li>
+    <li>Un marqueur de maille, une aiguille à laine, des ciseaux.</li></ul>`;
+}
+function vueProjet(p){
+  montrerNav(null); ecranAllume(true);
+  const c=compute(p.reg), R=c.res.rounds, tours=expand(c.res.lines), s=Math.min(Math.max(p.etape,0),R+2);
+  p.etape=s;
+  let titre, corps, bouton;
+  if(s===0){
+    titre="Avant de commencer"; bouton="C'est parti";
+    corps=`<section class="round"><span class="tt">${PATTERNS[p.reg.pat].nom} · ${pourQui(p.reg)}</span>
+      <div class="chips"><span class="chip">${c.N} mailles</span><span class="chip">${R} tours</span><span class="chip">≈ ${fmt(c.height,0)} cm</span><span class="chip">${c.metres} m</span></div></section>
+      <section class="bloc"><h2>Matériel</h2>${materiel(p,c)}</section>
+      <section class="bloc"><h2>Échantillon</h2><p class="mut" style="margin:0">Ton carré d'essai doit faire <b style="color:var(--ink)">${fmtN(p.reg.st)} mailles et ${fmtN(p.reg.rows)} rangs</b> pour 10 cm. Sinon, reviens aux réglages et commence un nouvel ouvrage avec tes nombres.</p></section>
+      <section class="bloc"><h2>Spirale</h2><p class="mut" style="margin:0">On ne ferme pas les tours : pose un marqueur dans la première maille et remonte-le à chaque tour.</p></section>`;
+  } else if(s<=R){
+    const t=tours[s-1], i=t.li, l=c.res.lines[i], kd=kind(l,i);
+    titre=`Tour ${s} sur ${R}`; bouton="Tour fait ✓";
+    let ens;
+    if(s===R) ens="Ensuite : les finitions.";
+    else { const nt=tours[s], nl=c.res.lines[nt.li];
+      ens = nt.li===i ? `Ensuite : encore ${t.of-t.k} tour${t.of-t.k>1?"s":""} pareil${t.of-t.k>1?"s":""}.` : `Ensuite : <b>${nl.t}</b> · ${nl.x} (${nl.n})`; }
+    corps=`<section class="round">
+        <span class="tt">${KIND_LABEL[kd]}</span>
+        <span class="big">T${s}</span>
+        <span class="ins">${l.x}</span>
+        ${t.of>1?`<p class="serie">Tour ${t.k} sur ${t.of} de la série ${l.t}</p>`:""}
+        <p class="expl">${explain(l,i)}</p>
+        <span class="chip">→ ${l.n} mailles à la fin</span>
+      </section>
+      <section class="vis">${svgVue(p,c,tours,s)}<p>${texteVue(p,c,l,s)}</p></section>
+      <p class="ensuite">${ens}</p>`;
+  } else if(s===R+1){
+    titre="Finitions"; bouton="J'ai fini";
+    corps=`<section class="round"><span class="tt">Presque fini</span><span class="big" style="font-size:2rem">Finitions</span></section>
+      <section class="bloc"><ol>${finitionsListe(p.reg.pat).map(x=>`<li>${x}</li>`).join("")}</ol></section>`;
+  } else {
+    titre="Terminé"; bouton="Retour aux patrons";
+    corps=`<section class="round"><span class="tt">${PATTERNS[p.reg.pat].nom} · ${pourQui(p.reg)}</span><span class="big" style="font-size:2rem">Bravo !</span>
+      <p class="expl">Le bonnet est terminé. Il reste dans « En cours » : tu peux le supprimer ou le garder comme souvenir de tes réglages.</p></section>`;
+  }
+  app.innerHTML=`
+    <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>${titre}</b><button class="ic" id="menu" aria-label="Patron complet">☰</button></div>
+    <div class="bar"><i style="width:${100*Math.min(s,R)/R}%"></i></div>
+    ${corps}
+    <div class="acts ${s>0?"":"seul"}">${s>0?`<button class="prev" id="prev" aria-label="Étape précédente">‹</button>`:""}<button class="done" id="next">${bouton}</button></div>`;
+  app.dataset.projet=p.id;
+}
+
+/* Patron complet */
+function texteComplet(p,c){
+  const L=[PATTERNS[p.reg.pat].nom.toUpperCase()+" · "+pourQui(p.reg),
+    `${c.N} mailles au plus large (≈ ${fmt(c.circ)} cm), ${c.res.rounds} tours`,
+    `Crochet ${p.reg.hook.replace(".",",")} mm, échantillon ${fmtN(p.reg.st)} mailles et ${fmtN(p.reg.rows)} rangs pour 10 cm`,
     `Laine : environ ${c.metres} m (${c.balls} pelote${c.balls>1?"s":""})`,"",
-    "Abréviations : ml = maille en l'air, ms = maille serrée, aug = 2 ms dans la même maille, mc = maille coulée",
-    "Travail en spirale, sans joindre les tours.",""];
+    "ml = maille en l'air, ms = maille serrée, aug = 2 ms dans la même maille, mc = maille coulée","Travail en spirale, sans joindre les tours.",""];
   c.res.lines.forEach(l=>{ if(l.sec) L.push("— "+l.sec+" —"); L.push(`${l.t} : ${l.x} (${l.n})`); });
+  L.push("","Finitions :",...finitionsListe(p.reg.pat).map(x=>"- "+x));
   return L.join("\n");
 }
-
-function render(){
-  const c=compute(S), P=PATTERNS[S.pat], key=sig(c);
-  const done=new Set(progress[key]||[]);
-  const total=c.res.lines.length;
-  const diff=c.circ-c.head;
-  const hookInfo=HOOKS[S.hook];
-  const link=S.pat==="link";
-
-  const steps=c.res.lines.map((l,i)=>{
-    const sec=l.sec?`<li class="sep">${l.sec}</li>`:"";
-    return sec+`<li><label class="step"><input type="checkbox" data-i="${i}" ${done.has(i)?"checked":""}>
-      <span class="x"><span class="t">${l.t}</span> : ${l.x}</span><span class="n">${l.n} m.</span></label></li>`;
-  }).join("");
-
-  const altTxt=c.alt.map(a=>`${a.n} mailles (≈ ${fmt(a.circ)} cm)`).join(" ou ");
-  const warn = Math.abs(diff)>2.5 ? `<p class="note">Avec ton échantillon, le plus proche est ${c.N} mailles, soit ${fmt(c.circ)} cm. C'est ${fmt(Math.abs(diff))} cm ${diff>0?"de plus":"de moins"} que visé. Tu peux changer l'ajustement.</p>` : "";
-
-  const finitions = link ? `
-    <ol>
-      <li>Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.</li>
-      <li>Pour que la pointe retombe sur le côté comme dans le jeu, pose le bonnet sur une tête (ou un bol) et couds la pointe contre le côté avec 2 ou 3 points discrets.</li>
-      <li>Pour une pointe plus ferme, glisse un peu de bourre dans les 10 derniers centimètres.</li>
-    </ol>` : `
-    <ol>
-      <li>Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.</li>
-      <li>Option : un pompon au sommet, ou un revers en repliant les 4 derniers centimètres.</li>
-    </ol>`;
-
-  const conseils = link ? `
-    <ul>
-      <li>Les premiers tours (6 mailles) sont les plus délicats. Serre bien le cercle et garde ton marqueur dans la première maille du tour.</li>
-      <li>Les augmentations tombent toujours au même endroit et forment de petits angles. C'est normal, ça s'atténue au porté.</li>
-      <li>Essaie le bonnet sur la tête quand tu approches de la taille finale. Trop large ou trop étroit : ajoute ou enlève un tour simple, ou change l'ajustement.</li>
-    </ul>` : `
-    <ul>
-      <li>Si le disque ondule, tu as trop augmenté : défais un tour et vérifie le nombre de mailles. S'il forme un bol, il n'y a pas assez d'augmentations.</li>
-      <li>Essaie le bonnet sur la tête avant le dernier tour. Il doit couvrir les oreilles.</li>
-    </ul>`;
-
-  $("#out").innerHTML=`
-    <section>
-      <h2>${P.nom}</h2>
-      <p class="sub">${P.resume} Travail en spirale : pose un marqueur dans la première maille du tour et déplace-le à chaque tour.</p>
-    </section>
-
-    <div class="chips">
-      <div class="chip"><b>${c.N}</b><span>mailles au plus large (≈ ${fmt(c.circ)} cm)</span></div>
-      <div class="chip"><b>${c.res.rounds}</b><span>tours</span></div>
-      <div class="chip"><b>≈ ${fmt(c.height,0)} cm</b><span>hauteur finie</span></div>
-      <div class="chip"><b>≈ ${c.metres} m</b><span>soit ${c.balls} pelote${c.balls>1?"s":""} de ${S.ballg} g (≈ ${c.grams} g)</span></div>
-    </div>
-    ${warn}
-
-    <section class="card">
-      <h3>Matériel</h3>
-      <ul>
-        <li><b>Crochet</b> de ${S.hook.replace(".",",")} mm.</li>
-        <li><b>Laine</b> ${link?"verte":"de la couleur de ton choix"}, ${hookInfo[2]}. Environ ${c.metres} m (marge de 12 % comprise), ${c.balls} pelote${c.balls>1?"s":""} de ${S.ballg} g / ${S.ballm} m.</li>
-        <li>Un marqueur de maille, une aiguille à laine, des ciseaux, un mètre ruban.</li>
-      </ul>
-      <h3>Échantillon à faire avant de commencer</h3>
-      <p style="margin:0">Crochette un carré de ms de 12 × 12 cm, puis mesure 10 cm au milieu : il doit y avoir <b>${fmt(S.st)} mailles</b> et <b>${fmt(S.rows)} rangs</b>. Si tu en as plus, tu serres trop (prends un crochet plus gros). Si tu en as moins, tu es trop lâche (prends-en un plus petit). Sinon, corrige les deux nombres à gauche et le patron se recalcule.</p>
-      <p class="hint">Autres tailles possibles avec cet échantillon : ${altTxt}.</p>
-    </section>
-
-    <section class="card">
-      <h3>Abréviations</h3>
-      <dl class="abbr">
-        <dt>ml</dt><dd>maille en l'air</dd>
-        <dt>ms</dt><dd>maille serrée</dd>
-        <dt>aug</dt><dd>augmentation : 2 ms dans la même maille</dd>
-        <dt>mc</dt><dd>maille coulée</dd>
-        <dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd>
-        <dt>(48)</dt><dd>nombre de mailles à la fin du tour</dd>
-      </dl>
-      ${link?`<p class="hint">Départ plus facile qu'un cercle magique : fais 2 ml, puis 6 ms dans la première ml.</p>`:""}
-    </section>
-
-    <section class="card">
-      <div class="prog">
-        <h3>Le patron, tour par tour</h3>
-        <div class="btns">
-          <button type="button" id="copier" class="primary">Copier le patron</button>
-          <button type="button" id="raz">Tout décocher</button>
-        </div>
-      </div>
-      <div class="prog"><div class="bar" aria-hidden="true"><i id="barre"></i></div><span id="avance" class="hint"></span></div>
-      <ol class="steps">${steps}</ol>
-      <p class="hint" id="copie-msg" role="status"></p>
-      <textarea id="copie-zone" readonly hidden aria-label="Texte du patron"></textarea>
-    </section>
-
-    <section class="card"><h3>Finitions</h3>${finitions}</section>
-    <section class="card"><h3>Conseils pour débutant</h3>${conseils}</section>
-  `;
-
-  const maj=()=>{
-    const n=(progress[key]||[]).length;
-    $("#avance").textContent=`${n} étape${n>1?"s":""} sur ${total}`;
-    $("#barre").style.width=(100*n/total)+"%";
-  };
-  maj();
-
-  $("#out").querySelector(".steps").addEventListener("change",e=>{
-    const i=+e.target.dataset.i; const set=new Set(progress[key]||[]);
-    e.target.checked?set.add(i):set.delete(i);
-    progress[key]=[...set]; saveP(); maj();
-  });
-  $("#raz").onclick=()=>{ progress[key]=[]; saveP(); render(); };
-  $("#copier").onclick=async()=>{
-    const txt=toText(c), msg=$("#copie-msg"), zone=$("#copie-zone");
-    try{ await navigator.clipboard.writeText(txt); msg.textContent="Patron copié. Tu peux le coller dans tes notes ou un message."; zone.hidden=true; }
-    catch(e){ msg.textContent="La copie automatique est bloquée ici. Sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
-  };
+function ouvrirFeuille(p){
+  const c=compute(p.reg), tours=expand(c.res.lines), s=p.etape;
+  const premier=i=>tours.findIndex(t=>t.li===i)+1, dernier=i=>tours.length-[...tours].reverse().findIndex(t=>t.li===i);
+  sheet.innerHTML=`<div>
+    <div class="top"><b>Patron complet</b><button class="ic" id="fermer" aria-label="Fermer">✕</button></div>
+    <div class="chips"><span class="chip">${pourQui(p.reg)}</span><span class="chip">${p.reg.hook.replace(".",",")} mm</span><span class="chip">${c.N} mailles</span><span class="chip">${c.metres} m</span></div>
+    <p class="hint">Touche une ligne pour y aller.</p>
+    <div class="lst">${c.res.lines.map((l,i)=>{
+      const a=premier(i), b=dernier(i), cls = s>b ? "ok" : (s>=a&&s<=b ? "now" : "");
+      return (l.sec?`<div class="sec">${l.sec}</div>`:"")+`<button class="${cls}" data-aller="${a}"><span class="dot ${s>b?"f":""}"></span><span>${l.t} · ${l.x}</span><em>${l.n}</em></button>`;
+    }).join("")}</div>
+    <section class="bloc"><h2>Matériel</h2>${materiel(p,c)}</section>
+    <section class="bloc"><h2>Finitions</h2><ol>${finitionsListe(p.reg.pat).map(x=>`<li>${x}</li>`).join("")}</ol></section>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copier">Copier le patron</button><button class="btn" data-aller="0">Revoir le matériel</button></div>
+    <p class="hint" id="copie-msg" role="status"></p>
+    <textarea id="copie-zone" readonly hidden aria-label="Texte du patron"></textarea>
+  </div>`;
+  sheet.hidden=false; sheet.scrollTop=0;
+  const now=sheet.querySelector(".now"); if(now) now.scrollIntoView({block:"center"});
+  sheet.dataset.projet=p.id;
 }
+function fermerFeuille(){ sheet.hidden=true; sheet.innerHTML=""; }
 
-/* Réactions aux réglages */
-function lire(){
-  S.pat=$("#pat").value; S.mode=$("#mode-head").checked?"head":"age"; S.age=$("#age").value;
-  const h=parseFloat($("#head").value); if(h>=40&&h<=68) S.head=h;
-  S.ease=+$("#ease").value; S.pointe=$("#pointe").value;
-  const st=parseFloat($("#st").value), rw=parseFloat($("#rows").value);
-  if(st>=8&&st<=30) S.st=st; if(rw>=8&&rw<=35) S.rows=rw;
-  const bg=parseFloat($("#ballg").value), bm=parseFloat($("#ballm").value);
-  if(bg>0) S.ballg=bg; if(bm>0) S.ballm=bm;
+/* ===== Routes ===== */
+function route(){
+  fermerFeuille(); aSupprimer=aSupprimer && location.hash==="#en-cours" ? aSupprimer : null;
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(!h.startsWith("projet-")) ecranAllume(false);
+  if(h.startsWith("patron-") && PATTERNS[h.slice(7)]) vueReglages(h.slice(7));
+  else if(h.startsWith("projet-") && projets.some(p=>p.id===h.slice(7))) vueProjet(projets.find(p=>p.id===h.slice(7)));
+  else if(h==="en-cours") vueEnCours();
+  else if(h==="aide") vueAide();
+  else vueAccueil();
+  window.scrollTo(0,0);
 }
-$("#reglages").addEventListener("input",e=>{
-  if(e.target.id==="hook"){ S.hook=e.target.value; [S.st,S.rows]=HOOKS[S.hook]; }
-  else lire();
-  saveS();
-  if(e.target.id==="hook") syncForm();
-  else { $("#f-age").hidden=S.mode!=="age"; $("#f-head").hidden=S.mode!=="head"; $("#f-pointe").hidden=!PATTERNS[S.pat].pointe; }
-  render();
+addEventListener("hashchange",route);
+
+/* ===== Clics ===== */
+function projetCourant(){ return projets.find(p=>p.id===app.dataset.projet); }
+function bouger(p,d){
+  const R=compute(p.reg).res.rounds;
+  p.etape=Math.min(Math.max(p.etape+d,0),R+2); p.maj=Date.now(); saveProjets();
+  vueProjet(p); window.scrollTo(0,0);
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const h=location.hash.slice(1);
+  // Réglages
+  if(b.dataset.age){ if(b.dataset.age==="cm") reg.mode="head"; else { reg.mode="age"; reg.age=b.dataset.age; } }
+  else if(b.dataset.ease) reg.ease=+b.dataset.ease;
+  else if(b.dataset.hook){ reg.hook=b.dataset.hook; [reg.st,reg.rows]=HOOKS[reg.hook]; }
+  else if(b.dataset.pointe) reg.pointe=b.dataset.pointe;
+  else if(b.dataset.step){ const k=b.dataset.step, [a,z]=LIMITES[k]; reg[k]=Math.min(z,Math.max(a,Math.round((reg[k]+ +b.dataset.d)*10)/10)); }
+  if(h.startsWith("patron-") && (b.dataset.age||b.dataset.ease||b.dataset.hook||b.dataset.pointe||b.dataset.step)){
+    saveReg(); const y=window.scrollY; vueReglages(reg.pat); window.scrollTo(0,y); return;
+  }
+  if(b.id==="go"){
+    const p={id:Date.now().toString(36), reg:{...reg}, etape:0, maj:Date.now()};
+    projets.push(p); saveProjets(); location.hash="projet-"+p.id; return;
+  }
+  // Pas à pas
+  if(b.id==="next"){ const p=projetCourant(); if(!p) return; const R=compute(p.reg).res.rounds;
+    if(p.etape>R+1){ location.hash=""; return; } bouger(p,1); return; }
+  if(b.id==="prev"){ const p=projetCourant(); if(p) bouger(p,-1); return; }
+  if(b.id==="menu"){ const p=projetCourant(); if(p) ouvrirFeuille(p); return; }
+  if(b.id==="fermer"){ fermerFeuille(); return; }
+  if(b.dataset.aller!==undefined){ const p=projets.find(x=>x.id===sheet.dataset.projet); if(!p) return;
+    p.etape=+b.dataset.aller; p.maj=Date.now(); saveProjets(); fermerFeuille(); vueProjet(p); window.scrollTo(0,0); return; }
+  if(b.id==="copier"){ const p=projets.find(x=>x.id===sheet.dataset.projet); if(!p) return;
+    const txt=texteComplet(p,compute(p.reg)), msg=$("#copie-msg"), zone=$("#copie-zone");
+    try{ await navigator.clipboard.writeText(txt); msg.textContent="Patron copié."; zone.hidden=true; }
+    catch(err){ msg.textContent="La copie automatique est bloquée ici : sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
+    return; }
+  // En cours
+  if(b.dataset.del){ const id=b.dataset.del;
+    if(aSupprimer===id){ projets=projets.filter(p=>p.id!==id); saveProjets(); aSupprimer=null; }
+    else aSupprimer=id;
+    vueEnCours(); return; }
 });
-syncForm(); render();
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!sheet.hidden) fermerFeuille(); });
+
+route();
 </script>
 <script>
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }

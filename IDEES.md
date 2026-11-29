@@ -16,6 +16,7 @@ Idées de patrons et de fonctions. ✅ fait, ❌ abandonné (avec la raison), �
 
 ## Fonctions
 - Version imprimable ou fiche à partager.
-- Schéma du patron (diagramme de mailles) à côté des instructions écrites.
-- Compteur de rangs plein écran pendant qu'on crochète.
+- ✅ Nouvelle interface : accueil en cartes et pas à pas (maquette 1, 29/11).
+- Schéma du patron en symboles (× ms, V aug), un sixième du bonnet : direction B de la maquette 1, à ajouter au pas à pas ou à la feuille du patron.
+- ✅ Compteur de rangs pendant qu'on crochète : c'est le pas à pas (29/11). Idée en plus : compter les mailles dans le tour.
 - Polices gardées hors ligne dans le dépôt.

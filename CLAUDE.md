@@ -3,15 +3,16 @@
 ## Le projet
 - Dépôt GitHub : **Tirashi/Patron-crochet** (P majuscule : l'adresse du site en tient compte). Site publié par GitHub Pages depuis `main` : **https://tirashi.github.io/Patron-crochet/** (installable en appli PWA sur Android).
 - Générateur de patrons de crochet en HTML **sans build** : le fichier poussé est celui qui s'exécute. Pas de npm, pas de modules ES ; si l'appli grossit, la répartir en **scripts classiques** (`<script src>`).
-- `index.html` contient tout : le **premier `<script>`** est la logique pure (tables `HOOKS` et `AGES`, `compute`, `genLink`, `genBeanie`, registre `PATTERNS`) ; le second est l'interface (`render`, réglages, avancement).
-- **Ajouter un patron** : une fonction génératrice qui renvoie `{lines, rounds, stitches}` (chaque ligne : `{t, x, n, sec?, inc?, fin?}`), une entrée dans `PATTERNS`, un cas dans `compute`, puis les textes de finitions et de conseils dans `render()` ; un contrôle dans `outils/verifications.js`.
-- Service worker `sw.js` : quand on ajoute ou renomme un fichier, l'ajouter à `FILES` ; à **chaque** modification d'un fichier servi, changer `VERSION` (`crochet-v1` au moment d'écrire ces lignes).
+- `index.html` contient tout : le **premier `<script>`** est la logique pure (tables `HOOKS` et `AGES`, `compute`, `genLink`, `genBeanie`, registre `PATTERNS`, `expand` = un élément par tour, `explain` = consigne en mots simples) ; le second est l'interface. Vues par l'ancre : `#` accueil, `#patron-<id>` réglages, `#projet-<id>` pas à pas, `#en-cours`, `#aide` ; feuille « patron complet » par le bouton ☰.
+- Interface (maquette 1 validée le 29/11) : **accueil de la direction C** (cartes des patrons, ouvrage en cours, barre du bas) et **pas à pas de la direction A** (réglages en gros boutons, un tour par écran, écran gardé allumé). Thème clair vert sauge, thème sombre vert forêt et or ; Nunito et IBM Plex Mono.
+- **Ajouter un patron** : une fonction génératrice qui renvoie `{lines, rounds, stitches}` (chaque ligne : `{t, x, n, sec?, inc?, fin?}`), une entrée dans `PATTERNS` (avec `vue` pour le petit dessin du pas à pas), un cas dans `compute`, une carte dans `CARDS`, les finitions dans `finitionsListe`, un dessin dans `svgVue` / `texteVue` ; un contrôle dans `outils/verifications.js`.
+- Service worker `sw.js` : quand on ajoute ou renomme un fichier, l'ajouter à `FILES` ; à **chaque** modification d'un fichier servi, changer `VERSION` (`crochet-v2` au moment d'écrire ces lignes).
 - Icônes : `icone.svg` est la source ; `node render-icones.js` refabrique `icone-192.png` et `icone-512.png` (Playwright).
-- Mémoire de l'appareil : `localStorage`, clés `crochet-reglages` et `crochet-avancement` (avancement rangé par signature du patron : patron, mailles, pointe, bord, tours). Changer la forme de ces données = prévoir la lecture des anciennes.
+- Mémoire de l'appareil : `localStorage`, clés `crochet-reglages` (derniers réglages) et `crochet-projets` (ouvrages : `{id, reg, etape, maj}` ; `etape` 0 = préparation, 1 à R = tours, R+1 = finitions, R+2 = fini). `crochet-avancement` (version 1) n'est plus lu. Changer la forme de ces données = prévoir la lecture des anciennes (`propre()` nettoie les réglages).
 
 ## Règles de travail
 - Répondre **en français**.
-- **Direction artistique** : interface moderne et nette (vert « Link », polices Bricolage Grotesque, Inter, IBM Plex Mono), thèmes clair et sombre. Pas de rétro imposé.
+- **Direction artistique** : celle de la maquette 1 (voir plus haut). Pas de rétro imposé.
 - **Maquette d'abord** (règle reprise de la Ludothèque) : avant une refonte de l'interface ou un nouveau type d'écran, faire une petite maquette (artefact, 2 ou 3 directions sur un écran de téléphone, dans `maquettes/`) et **attendre la validation** de l'utilisateur. Un nouveau patron dans l'interface existante n'en a pas besoin.
 - **Justesse des patrons** : chaque patron est vérifié par le calcul (nombre de mailles de chaque tour, multiple de 6 pour les spirales, dernier tour = taille visée). Les valeurs par crochet (`HOOKS`) et par âge (`AGES`) sont des **estimations** : l'interface le dit, l'échantillon mesuré par la personne prime. Ne jamais présenter un patron comme essayé au crochet s'il ne l'a pas été.
 - Développer et pousser **uniquement sur la branche de travail** de la session. Ne pousser sur `main` **que quand l'utilisateur dit « mets à jour main »**, en avance rapide uniquement (skill `mettre-a-jour-main`).
@@ -35,10 +36,11 @@
 
 ## Leçons apprises
 - L'adresse GitHub Pages distingue les majuscules : `Patron-crochet`, pas `patron-crochet` (404 le 29/11).
+- Une feuille de style qui met `display` sur un élément annule l'attribut `hidden` : garder `[hidden]{display:none!important}` (la barre du bas cachait le bouton « Tour fait », 29/11).
 - Les polices viennent de Google Fonts : hors ligne, l'appli s'affiche avec les polices de secours, le calcul n'en dépend pas.
 - Le site GitHub Pages n'est pas joignable depuis l'environnement de Claude (proxy 403) : vérifier le déploiement avec `mcp__github__actions_list` (run « pages build and deployment »), puis demander un essai sur le téléphone.
 - Patron de référence (contrôlé par `outils/verifications.js`) : bonnet Link, crochet 4 mm, 17 mailles et 19 rangs pour 10 cm, 8 ans → 84 mailles, 61 tours, environ 130 m.
 
 ## En cours / à vérifier
 - **Version 1** (29/11) : bonnet Link et bonnet rond, en ligne ; à essayer sur le téléphone (affichage, installation, hors ligne). Prochaines idées dans [`IDEES.md`](IDEES.md).
-- **Nouvelle interface** (29/11) : [maquette 1](https://claude.ai/artifact/P9hP5qLtUBiyEPbskhCbE5) (`maquettes/maquette-1-interface.html`), directions A Pas à pas, B Cahier, C Galerie ; en attente du choix de l'utilisateur.
+- **Nouvelle interface** (29/11) : [maquette 1](https://claude.ai/artifact/P9hP5qLtUBiyEPbskhCbE5) (`maquettes/maquette-1-interface.html`), accueil de C et pas à pas de A choisis et programmés ; à essayer sur le téléphone. Le schéma en symboles de la direction B reste une idée (`IDEES.md`).

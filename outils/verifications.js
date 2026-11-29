@@ -5,7 +5,7 @@ const racine = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const ctx = { module: { exports: {} } }; vm.createContext(ctx); vm.runInContext(scripts[0], ctx);
-const { compute, AGES, HOOKS } = ctx.module.exports;
+const { compute, AGES, HOOKS, expand, explain } = ctx.module.exports;
 
 let erreurs = 0;
 const ko = msg => { erreurs++; console.log("✗ " + msg); };
@@ -37,6 +37,9 @@ for (const pat of ["link", "rond"]) for (const [age] of AGES) for (const hook of
     }
     if (tour !== c.res.rounds) ko(`${id} : ${tour} tours listés, ${c.res.rounds} annoncés`);
     if (total !== c.res.stitches) ko(`${id} : ${total} mailles comptées, ${c.res.stitches} annoncées`);
+    const tours = expand(L);
+    if (tours.length !== c.res.rounds || tours.some((t, i) => t.r !== i + 1)) ko(`${id} : pas à pas incohérent`);
+    L.forEach((l, i) => { const e = explain(l, i); if (!e || /undefined|NaN/.test(e)) ko(`${id} : explication de ${l.t}`); });
     if (Math.abs(c.circ - c.target) > 3.6) ko(`${id} : ${c.circ.toFixed(1)} cm pour ${c.target} visés`);
     if (pat === "rond") break; // la pointe ne compte pas pour le bonnet rond
   }
