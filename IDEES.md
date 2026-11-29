@@ -20,3 +20,6 @@ Idées de patrons et de fonctions. ✅ fait, ❌ abandonné (avec la raison), �
 - Schéma du patron en symboles (× ms, V aug), un sixième du bonnet : direction B de la maquette 1, à ajouter au pas à pas ou à la feuille du patron.
 - ✅ Compteur de rangs pendant qu'on crochète : c'est le pas à pas (29/11). Idée en plus : compter les mailles dans le tour.
 - Polices gardées hors ligne dans le dépôt.
+- ✅ Photo d'un patron importé, prise avec le téléphone (29/11).
+- ⏸ Bibliothèque familiale : patrons importés (et photos) partagés entre les téléphones par Supabase, protégés par le code familial de la Ludothèque. En pause le 29/11 : pas de script SQL pour le moment. En attendant : le lien de partage `#import=`.
+- Partage vers l'appli depuis le menu « Partager » d'Android (manifeste `share_target`), pour ouvrir un fichier de patron directement.

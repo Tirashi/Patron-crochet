@@ -172,6 +172,12 @@ h2{font:900 1.2rem/1.2 var(--font);margin:0}
 .okv{color:var(--acc);font-weight:800}
 .note ul{margin:6px 0 0;padding-left:1.2em}
 #imp-texte{min-height:220px}
+.card.ph{color:#fff;background:#222 center/cover no-repeat}
+.card.ph small{opacity:.9}
+.card.ph .tag{background:rgba(255,255,255,.85);color:#16211a}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block;background:var(--soft)}
+.photo-btns{display:flex;gap:8px;flex-wrap:wrap}
+.photo-btns label,.photo-btns button{cursor:pointer}
 textarea{width:100%;min-height:160px;font:.85rem var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -392,6 +398,16 @@ if(!Array.isArray(mesPatrons)) mesPatrons=[];
 mesPatrons=mesPatrons.filter(m=>m&&m.id&&typeof m.texte==="string");
 const saveMes=()=>store.set("crochet-mes-patrons",mesPatrons);
 const cacheLu={};
+// Photos des patrons importés : une clé par photo (image JPEG réduite, en data URL), sur cet appareil seulement
+const photoDe=id=>{ try{ return localStorage.getItem("crochet-photo-"+id)||""; }catch(e){ return ""; } };
+function ranger(id,url){ try{ if(url) localStorage.setItem("crochet-photo-"+id,url); else localStorage.removeItem("crochet-photo-"+id); return true; }catch(e){ return false; } }
+function reduirePhoto(fichier){ // côté le plus long : 640 px, JPEG qualité 0,8
+  return new Promise((ok,ko)=>{ const u=URL.createObjectURL(fichier), img=new Image();
+    img.onload=()=>{ const k=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg",0.8)); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); ko(new Error("image illisible")); };
+    img.src=u; }); }
 function patronLu(id){ const m=mesPatrons.find(x=>x.id===id); if(!m) return null;
   if(!cacheLu[id]||cacheLu[id].t!==m.texte) cacheLu[id]={t:m.texte,P:lirePatron(m.texte)}; return cacheLu[id].P; }
 let projets=store.get("crochet-projets",[]);
@@ -489,7 +505,8 @@ function vueAccueil(){
     <div class="q2">Mes patrons</div>
     <div class="grid">
       ${mesPatrons.map((m,k)=>{ const P=patronLu(m.id), nb=P.pieces.filter(x=>!x.montage).length;
-        return `<a class="card" href="#mon-${m.id}" style="--c:${["#f2a66b","#b9a3e3","#8fd0c6","#f5c26b"][k%4]}"><span class="tag">Mon patron</span>${svgPeluche(P)}<b>${esc(P.nom||"Sans nom")}</b><small>${nb} pièce${nb>1?"s":""}${P.taille?" · "+esc(P.taille):""}</small></a>`; }).join("")}
+        const ph=photoDe(m.id);
+        return `<a class="card ${ph?"ph":""}" href="#mon-${m.id}" style="--c:${["#f2a66b","#b9a3e3","#8fd0c6","#f5c26b"][k%4]}${ph?`;background-image:linear-gradient(rgba(0,0,0,0) 35%,rgba(0,0,0,.7)),url(${ph})`:""}"><span class="tag">Mon patron</span>${ph?"":svgPeluche(P)}<b>${esc(P.nom||"Sans nom")}</b><small>${nb} pièce${nb>1?"s":""}${P.taille?" · "+esc(P.taille):""}</small></a>`; }).join("")}
       <a class="card add" href="#importer"><span>+</span><b>Importer un patron</b><small>coller le texte</small></a>
     </div>
     <div class="q2">Patrons de l'appli</div>
@@ -529,7 +546,7 @@ function vueAide(){
     <section class="bloc"><h2>Travailler en spirale</h2>
       <p class="mut" style="margin:0">On ne ferme pas les tours. Pose un marqueur (ou un bout de fil de couleur) dans la première maille du tour et remonte-le à chaque tour pour ne pas te perdre.</p></section>
     <section class="bloc"><h2>Sauvegarder mes patrons</h2>
-      <p class="mut" style="margin:0">Les patrons importés sont gardés sur ce téléphone seulement. Pour ne pas les perdre (nouveau téléphone, navigateur vidé), copie leur texte et garde-le dans tes notes. Pour les remettre, colle-le dans « Importer un patron ».</p>
+      <p class="mut" style="margin:0">Les patrons importés sont gardés sur ce téléphone seulement. Pour ne pas les perdre (nouveau téléphone, navigateur vidé), copie leur texte et garde-le dans tes notes. Pour les remettre, colle-le dans « Importer un patron ». Les photos ne sont pas dans ce texte : il faudra les remettre.</p>
       ${mesPatrons.length?`<button class="btn" id="sauver">Copier mes ${mesPatrons.length} patron${mesPatrons.length>1?"s":""}</button><p class="hint" id="sauve-msg" role="status"></p><textarea id="sauve-zone" readonly hidden aria-label="Texte de mes patrons"></textarea>`:`<p class="hint">Aucun patron importé pour l'instant.</p>`}</section>`;
 }
 
@@ -761,6 +778,12 @@ function vueSommaire(p){
     return t ? `${t} tour${t>1?"s":""}${x.pc.fois>1?" chacune":""}` : `${x.pas.length} étape${x.pas.length>1?"s":""}`; };
   app.innerHTML=`
     <div class="top"><a class="ic" href="#" aria-label="Retour aux patrons">‹</a><b>${esc(I.P.nom)}</b></div>
+    ${photoDe(p.imp)?`<img class="photo" src="${photoDe(p.imp)}" alt="Photo de ${esc(I.P.nom)}">`:""}
+    <div class="photo-btns">
+      <label class="btn" style="display:inline-flex;align-items:center">${photoDe(p.imp)?"Changer la photo":"Ajouter une photo"}<input type="file" id="photo-fichier" accept="image/*" hidden></label>
+      ${photoDe(p.imp)?`<button class="btn" id="photo-retirer">Retirer la photo</button>`:""}
+    </div>
+    <p class="hint" id="photo-msg" role="status"></p>
     ${I.P.taille||I.P.source?`<p class="hint">${esc([I.P.taille,I.P.source].filter(Boolean).join(" · "))}</p>`:""}
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="pieces">${I.pieces.map(x=>{
@@ -925,10 +948,11 @@ document.addEventListener("click",async e=>{
   if(b.dataset.saut!==undefined){ const p=trouverProjet(sheet.dataset.projet), i=+sheet.dataset.piece; if(!p) return;
     p.avance[i]=+b.dataset.saut; bougerImp(p,i,0); fermerFeuille(); return; }
   if(b.dataset.delpat){ const id=b.dataset.delpat;
-    if(supprPat===id){ mesPatrons=mesPatrons.filter(m=>m.id!==id); projets=projets.filter(p=>p.imp!==id); brouillon=null; supprPat=null;
+    if(supprPat===id){ ranger(id,""); mesPatrons=mesPatrons.filter(m=>m.id!==id); projets=projets.filter(p=>p.imp!==id); brouillon=null; supprPat=null;
       saveMes(); saveProjets(); location.hash=""; }
     else { supprPat=id; ouvrirMonPatron(id); }
     return; }
+  if(b.id==="photo-retirer"){ const p=trouverProjet(app.dataset.projet); if(p){ ranger(p.imp,""); vueSommaire(p); } return; }
   if(b.id==="sauver"){ const txt=mesPatrons.map(m=>m.texte.trim()).join("\n\n"), msg=$("#sauve-msg"), zone=$("#sauve-zone");
     try{ await navigator.clipboard.writeText(txt); msg.textContent="Texte copié : colle-le dans tes notes."; zone.hidden=true; }
     catch(err){ msg.textContent="La copie automatique est bloquée ici : sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
@@ -940,7 +964,14 @@ document.addEventListener("click",async e=>{
     vueEnCours(); return; }
 });
 document.addEventListener("input",e=>{ if(e.target.id==="imp-texte") majApercu(); });
-document.addEventListener("change",e=>{
+document.addEventListener("change",async e=>{
+  if(e.target.id==="photo-fichier"){ const f=e.target.files&&e.target.files[0], p=trouverProjet(app.dataset.projet); if(!f||!p) return;
+    $("#photo-msg").textContent="Photo en cours de préparation…";
+    try{ const url=await reduirePhoto(f);
+      if(ranger(p.imp,url)) vueSommaire(p);
+      else $("#photo-msg").textContent="Le téléphone n'a plus de place pour cette photo : retire la photo d'un autre patron.";
+    }catch(err){ $("#photo-msg").textContent="Je n'arrive pas à lire cette image. Essaie une autre photo."; }
+    return; }
   if(e.target.id==="imp-fichier"){ const f=e.target.files&&e.target.files[0]; if(!f) return;
     const r=new FileReader();
     r.onload=()=>{ $("#imp-texte").value=String(r.result); $("#imp-msg").textContent=`Fichier « ${f.name} » lu.`; majApercu(); };
