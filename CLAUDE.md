@@ -20,6 +20,7 @@
 - Après chaque modification de l'appli, **republier l'artefact au même lien** (skill `republier-artefact`) et donner le lien : https://claude.ai/artifact/FYpZwp5Uqo8omMi7FoMwE5
 - Tests : `node outils/verifications.js` avant chaque push (rapide, sans navigateur). Pas de CI pour l'instant. Capture Playwright seulement quand c'est utile (Chromium est préinstallé : `require('playwright')`, sans `playwright install`).
 - **Sécurité** : aucune clé, aucun mot de passe, aucune donnée personnelle dans le dépôt.
+- **Patrons d'autrui** : un patron de livre, de magazine ou de kit n'est jamais mis dans le dépôt ni sur le site public (le site est public même si une seule personne l'utilise). Il passe par l'import privé : Claude transcrit les photos, vérifie les comptes, et donne un texte que l'utilisatrice colle dans l'appli.
 - **Crédits** : toute ressource venue d'ailleurs (polices, images, patrons dont on s'inspire, bibliothèques) est citée **dès qu'on l'ajoute** dans la section « Crédits » du `README.md` : nom, créateur, licence, lien vers l'endroit où on l'a prise.
 - Accessibilité : « pas pour le moment » (décision reprise de la Ludothèque).
 - **Économie de tokens** : on peut rester dans la même conversation en compactant le contexte (`/compact`) ; demandes précises ; peu de captures ; pas de sous-agents ; lire les fichiers par morceaux. Choix du modèle :
@@ -44,3 +45,5 @@
 ## En cours / à vérifier
 - **Version 1** (29/11) : bonnet Link et bonnet rond, en ligne ; à essayer sur le téléphone (affichage, installation, hors ligne). Prochaines idées dans [`IDEES.md`](IDEES.md).
 - **Nouvelle interface** (29/11) : [maquette 1](https://claude.ai/artifact/P9hP5qLtUBiyEPbskhCbE5) (`maquettes/maquette-1-interface.html`), accueil de C et pas à pas de A choisis et programmés ; à essayer sur le téléphone. Le schéma en symboles de la direction B reste une idée (`IDEES.md`).
+- **Patrons importés et peluches en pièces** (29/11) : [maquette 2](https://claude.ai/artifact/Jn6iAXaRwHLAuqY2QkcCw2), en attente du choix A (tour entier) ou B (fil par fil) pour les tours en couleur. Exemple : un kit du commerce, **jamais dans le dépôt** (droits d'auteur) : la maquette 2 n'est pas dans `maquettes/`, les patrons importés vivent dans le `localStorage` du téléphone. Format du texte : `PATRON`, `taille`, `fils`, `PIÈCE <nom> [×2]`, `fil <couleur>`, `T<n>[-<m>] : … [<mailles>]`, `ÉTAPE …`, `MONTAGE`.
+
