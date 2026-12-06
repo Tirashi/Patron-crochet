@@ -76,6 +76,9 @@ if (!E.fils.includes("rouge") || !E.fils.includes("blanc")) ko("import : fils");
 const F = lirePatron(ESSAI.replace("6 aug [12]", "6 aug [13]").replace("T4-6", "T5-6"));
 if (F.erreurs.length !== 3) ko(`import : ${F.erreurs.length} erreurs repérées au lieu de 3 (compte faux, suite du compte, tour manquant)`);
 if (separerPatrons(ESSAI + "\n\n" + ESSAI.replace("Balle d'essai", "Autre")).length !== 2) ko("import : plusieurs patrons collés");
+const D = lirePatron("PATRON Boîte d'essai\nPIÈCE Fond\nT1 : 12 demi-br dans un anneau magique [12]\nT2 : 12 aug [24]\nT3 : (1 demi-br, 1 aug) 12 fois [36]\nT4 : 1 demi-br en relief arrière dans chaque m [36]");
+if (D.erreurs.length || D.verifies !== 4) ko(`import : demi-brides ${D.verifies}/4 vérifiés, ${D.erreurs.join(" / ")}`);
+if (enMots("(1 demi-br, 1 aug) 12 fois") !== "« 1 demi-bride, 1 augmentation » 12 fois.") ko("import : demi-brides en mots " + enMots("(1 demi-br, 1 aug) 12 fois"));
 if (enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms") !== "1 maille serrée, « 3 mailles serrées, 1 diminution » 7 fois, 2 mailles serrées.") ko("import : consigne en mots " + enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms"));
 
 // 4. Service worker : chaque fichier listé existe

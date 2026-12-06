@@ -320,20 +320,20 @@ function explain(l,i){
 /* ----- Patrons importés (texte préparé par Claude à partir de photos ; gardés sur l'appareil) ----- */
 const COULEURS={"orange":"#d9772b","blanc":"#f6f3ec","écru":"#efe6d2","crème":"#f3ead2","beige":"#e6d3b3",
   "marron foncé":"#4a3426","marron clair":"#a8754a","marron":"#7a5236","vert foncé":"#2f5d3a","vert clair":"#9bcf5a","vert":"#4caf50",
-  "rouge":"#c0392b","rose":"#f4a6c0","jaune":"#f2cf3d","noir":"#222222","gris":"#9aa0a6","gris clair":"#cfd4d8",
+  "rouge":"#c0392b","moutarde":"#d4a22c","brun clair":"#b07a4f","rose":"#f4a6c0","jaune":"#f2cf3d","noir":"#222222","gris":"#9aa0a6","gris clair":"#cfd4d8",
   "bleu":"#3b7bd4","bleu clair":"#8cc4f0","bleu foncé":"#1f3f78","violet":"#8e5bb5","fil à broder marron":"#4a3426"};
 function couleurFil(nom){ nom=(nom||"").toLowerCase().trim(); return COULEURS[nom]||COULEURS[nom.split(" ")[0]]||"#b8c2bb"; }
 
-const COUT={ms:[1,1],aug:[1,2],dim:[2,1],mc:[1,1]};
+const COUT={ms:[1,1],"demi-br":[1,1],br:[1,1],aug:[1,2],dim:[2,1],mc:[1,1]};
 // Mailles [crochetées, obtenues] d'une consigne, ou null si elle contient des points que l'on ne sait pas compter
 function compter(s,prev){
   s=s.replace(/fil [^:;()]*?:/gi,"");
-  if(/\b(br|ml|db|bride|brides|demi-br|pb)\b/i.test(s)) return null;
-  if(/(anneau|cercle) magique/i.test(s)){ const m=s.match(/(\d+)\s*ms/); return m?[0,+m[1]]:null; }
+  if(/\b(ml|db|dB|bride|brides|pb)\b/i.test(s)) return null;
+  if(/(anneau|cercle) magique/i.test(s)){ const m=s.match(/(\d+)\s*(demi-br|ms|br)\b/); return m?[0,+m[1]]:null; }
   if(/dans chaque m/i.test(s)) return [prev,prev];
   let c=0,p=0,ok=false,bad=false;
   s=s.replace(/\(([^()]*)\)\s*(\d+)\s*fois/gi,(_,g,n)=>{ const r=compter(g,prev); if(!r){bad=true;return "";} c+=r[0]*n; p+=r[1]*n; ok=true; return ""; });
-  for(const m of s.matchAll(/(\d+)\s*(ms|aug|dim|mc)\b/gi)){ const [a,b]=COUT[m[2].toLowerCase()]; c+=a*m[1]; p+=b*m[1]; ok=true; }
+  for(const m of s.matchAll(/(\d+)\s*(demi-br|ms|br|aug|dim|mc)\b/gi)){ const [a,b]=COUT[m[2].toLowerCase()]; c+=a*m[1]; p+=b*m[1]; ok=true; }
   return ok&&!bad?[c,p]:null;
 }
 // Découpe une consigne aux « ; » qui ne sont pas entre parenthèses
@@ -347,12 +347,13 @@ function segments(t,fil){
 function filFinal(t,fil){ for(const m of t.matchAll(/fil ([^:,()]+?)(?:,[^:]*)?\s*:/gi)) fil=m[1].trim().toLowerCase(); return fil; }
 // Consigne en mots simples
 function enMots(t){
-  const MOTS={ms:["maille serrée","mailles serrées"],aug:["augmentation","augmentations"],dim:["diminution","diminutions"],mc:["maille coulée","mailles coulées"]};
+  const MOTS={ms:["maille serrée","mailles serrées"],"demi-br":["demi-bride","demi-brides"],br:["bride","brides"],aug:["augmentation","augmentations"],dim:["diminution","diminutions"],mc:["maille coulée","mailles coulées"]};
   let s=t.replace(/(\d+)\s*ms dans chaque m(aille)?\b/gi,"$1 maille serrée dans chaque maille")
     .replace(/(\d+)\s*mc dans chaque m(aille)?\b/gi,"$1 maille coulée dans chaque maille")
-    .replace(/(\d+)\s*ms dans un (anneau|cercle) magique/gi,"$1 mailles serrées dans un cercle magique")
+    .replace(/(\d+)\s*(demi-br|ms|br) dans un (anneau|cercle) magique/gi,(_,n,k)=>`${n} ${{ms:"mailles serrées","demi-br":"demi-brides",br:"brides"}[k]} dans un cercle magique`)
     .replace(/\(([^()]*)\)\s*(\d+)\s*fois/gi,(_,g,n)=>`« ${g} » ${n} fois`)
-    .replace(/(\d+)\s*(ms|aug|dim|mc)\b/gi,(_,n,k)=>`${n} ${MOTS[k.toLowerCase()][+n>1?1:0]}`)
+    .replace(/(\d+)\s*(demi-br|ms|br|aug|dim|mc)\b/gi,(_,n,k)=>`${n} ${MOTS[k.toLowerCase()][+n>1?1:0]}`)
+    .replace(/dans chaque m\b/gi,"dans chaque maille")
     .replace(/fil ([^:,()]+?)\s*:\s*/gi,"fil $1 : ");
   return s.charAt(0).toUpperCase()+s.slice(1)+".";
 }
@@ -569,7 +570,7 @@ function vueAide(){
   app.innerHTML=`
     <header class="hd"><h1>Aide</h1><p class="mut">Les bases pour suivre un patron.</p></header>
     <section class="bloc"><h2>Abréviations</h2>
-      <dl class="abbr"><dt>ml</dt><dd>maille en l'air</dd><dt>ms</dt><dd>maille serrée</dd><dt>br</dt><dd>bride</dd><dt>aug</dt><dd>augmentation : 2 mailles (ms ou br) dans la même maille</dd><dt>mc</dt><dd>maille coulée</dd><dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd><dt>(18)</dt><dd>nombre de mailles à la fin du tour</dd></dl></section>
+      <dl class="abbr"><dt>ml</dt><dd>maille en l'air</dd><dt>ms</dt><dd>maille serrée</dd><dt>br</dt><dd>bride</dd><dt>demi-br</dt><dd>demi-bride</dd><dt>aug</dt><dd>augmentation : 2 mailles (ms ou br) dans la même maille</dd><dt>mc</dt><dd>maille coulée</dd><dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd><dt>(18)</dt><dd>nombre de mailles à la fin du tour</dd></dl></section>
     <section class="bloc"><h2>Lire une ligne de patron</h2>
       <p class="mut" style="margin:0"><b style="font-family:var(--mono);color:var(--ink)">T9 : (1 ms, aug) × 6 (18)</b> veut dire : au tour 9, fais 1 maille serrée, puis 2 mailles serrées dans la maille suivante, et recommence 6 fois. À la fin du tour, tu dois avoir 18 mailles.</p></section>
     <section class="bloc"><h2>La bride</h2>
