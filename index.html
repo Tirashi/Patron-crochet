@@ -198,9 +198,38 @@ const HOOKS = { // crochet (mm) : [mailles/10 cm, rangs/10 cm, laine indicative]
 const AGES = [["3 ans",49],["4 ans",50],["5 ans",50.5],["6 ans",51],["7 ans",51.5],["8 ans",52],["9 ans",52.5],
   ["10 ans",53],["11 ans",53.5],["12 ans",54],["Ado",55],["Adulte",57],["Adulte (grande tête)",59]];
 const CM_PER_ST = 6.5; // longueur de fil par maille serrée, en multiple de sa largeur
+const CM_PAR_BR = 1.9;  // une bride prend environ 1,9 fois le fil d'une maille serrée
+// Échantillon en brides (estimations) : [brides/10 cm, rangs/10 cm]
+const HOOKS_BR = {"2.5":[21.5,11.5],"3":[19.5,10.5],"3.5":[18,9.5],"4":[16,8.5],"4.5":[15,8],"5":[13.5,7.5],"5.5":[12.5,7],"6":[11.5,6.5]}; // ≈ 0,94 × les mailles et 0,45 × les rangs de mailles serrées
+const HOOK_LIST = Object.keys(HOOKS).sort((a,b)=>a-b);
 
 function incText(prev){ const m = prev/6; return m===1 ? "(aug) × 6" : "("+(m-1)+" ms, aug) × 6"; }
 
+// Bonnet Link en brides, d'après un bonnet déjà réalisé (vu sur les réseaux, décembre 2026) :
+// 4 brides dans un cercle magique, +2 brides tous les 2 tours (pointe très longue), bord en côtes au crochet.
+function genLinkBr(p){
+  const lines=[]; let r=1, br=4, ms=0, n=4;
+  lines.push({t:"T1", x:"4 br dans un cercle magique", n:4, sec:"La pointe et le cône (en brides)",
+    ex:"Fais un cercle magique et 3 mailles en l'air (elles servent juste à monter à la hauteur d'une bride et ne comptent pas). Puis 4 brides dans le cercle, et serre-le."});
+  const simples=(q,nn)=>{ if(q<=0) return; const a=r+1,b=r+q; r=b; br+=q*nn;
+    lines.push({t:q>1?`T${a} à T${b}`:`T${a}`, x:"1 br dans chaque maille", n:nn, ex:"Fais 1 bride dans chaque maille, sans augmenter."}); };
+  simples(p.k-1,4);
+  while(n<p.N){ const prev=n, m=prev/2-1; n+=2; r++; br+=n;
+    lines.push({t:"T"+r, x:`(${m} br, 1 aug) × 2`, n, inc:true,
+      ex:`Fais ${m} bride${m>1?"s":""}, puis 2 brides dans la maille suivante. Recommence une 2ᵉ fois.`});
+    simples(p.k-1,n); }
+  r++; ms+=p.N;
+  lines.push({t:"T"+r, x:"1 ms dans le brin arrière de chaque maille", n:p.N, bord:true, sec:"Le bord (côtes au crochet)",
+    ex:"On passe aux mailles serrées, avec le même crochet : fais 1 maille serrée dans chaque maille, en piquant seulement dans le brin de derrière (le plus loin de toi). Ça dessine des côtes, et les mailles serrées, plus étroites que les brides, resserrent le bord."});
+  const q=p.band-1;
+  if(q>0){ const a=r+1,b=r+q; r=b; ms+=q*p.N;
+    lines.push({t:q>1?`T${a} à T${b}`:`T${a}`, x:"1 ms dans le brin arrière de chaque maille", n:p.N, bord:true,
+      ex:"Fais 1 maille serrée dans chaque maille, en piquant seulement dans le brin de derrière."}); }
+  r++; ms+=p.N;
+  lines.push({t:"T"+r, x:"1 mc dans chaque maille, puis coupe le fil (15 cm)", n:p.N, fin:true});
+  return {lines, rounds:r, stitches:br+ms, br, ms, cone:r-p.band-1};
+}
+// Ancienne version en mailles serrées (gardée pour mémoire, plus proposée)
 function genLink(p){
   const M=p.N/6, k=p.k, lines=[]; let r=1, stitches=6;
   lines.push({t:"T1", x:"6 ms dans un cercle magique", n:6, sec:"La pointe et le cône"});
@@ -231,8 +260,8 @@ function genBeanie(p){
 }
 
 const PATTERNS = {
-  link:{ nom:"Bonnet Link", pointe:true, gen:genLink, vue:"cone",
-    resume:"Bonnet pointu et souple, façon Zelda, travaillé en spirale depuis la pointe." },
+  link:{ nom:"Bonnet Link", pointe:true, gen:genLinkBr, vue:"cone",
+    resume:"Bonnet Link très long en brides, d'après un bonnet déjà réalisé : 4 brides au départ, 2 augmentations tous les 2 tours, puis un bord en côtes au crochet." },
   rond:{ nom:"Bonnet rond", pointe:false, gen:genBeanie, vue:"rond",
     resume:"Bonnet simple : un disque plat pour le dessus, puis le tour de tête tout droit." }
 };
@@ -241,24 +270,27 @@ function compute(s){
   const pat=PATTERNS[s.pat];
   const head = s.mode==="age" ? AGES.find(a=>a[0]===s.age)[1] : s.head;
   const target = head + s.ease;
-  const N = Math.max(36, Math.round(target*s.st/10/6)*6);
-  const circ = N*10/s.st;
-  const k = +s.pointe;
-  let res, band=0, totalRows=0;
+  let N, circ, k, res, band=0, totalRows=0, height, fil, alt, bord=null;
   if(s.pat==="link"){
-    band = Math.max(3, Math.round(3.8*s.rows/10));
-    res = genLink({N,k,band});
+    N = Math.max(12, Math.round(target*s.stBr/10/2)*2); circ = N*10/s.stBr; k = +s.pointeBr;
+    const [stMs,rowsMs] = HOOKS[s.hook];   // bord en ms avec le même crochet : plus étroit que les brides, il serre
+    band = Math.max(4, Math.round(4*rowsMs/10)); bord = N*10/stMs;
+    res = genLinkBr({N,k,band});
+    height = res.cone*10/s.rowsBr + (band+1)*10/rowsMs;
+    fil = res.br*(10/s.stBr)*CM_PER_ST*CM_PAR_BR + res.ms*(10/stMs)*CM_PER_ST;
+    alt = [N-2,N+2].map(n=>({n,circ:n*10/s.stBr}));
   } else {
+    N = Math.max(36, Math.round(target*s.st/10/6)*6); circ = N*10/s.st; k = +s.pointe;
     totalRows = Math.round(head*0.34*s.rows/10);
     res = genBeanie({N,totalRows});
+    height = res.rounds*10/s.rows;
+    fil = res.stitches*(10/s.st)*CM_PER_ST;
+    alt = [N-6,N+6].map(n=>({n,circ:n*10/s.st}));
   }
-  const height = res.rounds*10/s.rows;
-  const cmFil = 10/s.st*CM_PER_ST;
-  const metres = Math.ceil(res.stitches*cmFil*1.12/100/5)*5;
+  const metres = Math.ceil(fil*1.12/100/5)*5;
   const balls = Math.ceil(metres/s.ballm);
   const grams = Math.round(metres/s.ballm*s.ballg/5)*5;
-  const alt = [N-6,N+6].map(n=>({n,circ:n*10/s.st}));
-  return {pat,head,target,N,circ,k,band,res,height,metres,balls,grams,alt};
+  return {pat,head,target,N,circ,k,band,res,height,metres,balls,grams,alt,bord};
 }
 
 // Un élément par tour : {r: numéro du tour, li: indice de la ligne, k: rang dans la série, of: taille de la série}
@@ -272,9 +304,10 @@ function expand(lines){
 }
 
 // Type d'une ligne et son explication en mots simples
-function kind(l,i){ return i===0 ? "depart" : l.fin ? "fin" : l.inc ? "aug" : "simple"; }
-const KIND_LABEL={depart:"Départ", aug:"Tour d'augmentations", simple:"Tour simple", fin:"Dernier tour"};
+function kind(l,i){ return i===0 ? "depart" : l.fin ? "fin" : l.inc ? "aug" : l.bord ? "bord" : "simple"; }
+const KIND_LABEL={depart:"Départ", aug:"Tour d'augmentations", simple:"Tour simple", bord:"Bord en côtes", fin:"Dernier tour"};
 function explain(l,i){
+  if(l.ex) return l.ex;
   const kd=kind(l,i);
   if(kd==="depart") return "Fais un cercle magique et crochète 6 mailles serrées dedans, puis serre le cercle. Plus facile : 2 mailles en l'air, puis 6 mailles serrées dans la première.";
   if(kd==="fin") return "Fais 1 maille coulée dans chaque maille pour un bord net. Coupe le fil en laissant 15 cm et tire-le dans la dernière boucle.";
@@ -363,7 +396,7 @@ function separerPatrons(texte){ return texte.replace(/\r/g,"").split(/^(?=PATRON
 // Les étapes d'une pièce, une par tour ou par consigne hors tour
 function pasPiece(pc){ const out=[]; pc.etapes.forEach((e,ei)=>{ if(e.type==="etape") out.push({type:"etape",ei}); else for(let r=e.a;r<=e.b;r++) out.push({type:"tour",ei,r,k:r-e.a+1,of:e.b-e.a+1}); }); return out; }
 
-if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
+if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS,HOOKS_BR,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
 </script>
 
 <script>
@@ -376,9 +409,9 @@ const store={
   get(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 };
-const DEF={pat:"link",mode:"age",age:"8 ans",head:52,ease:-1,hook:"4",st:17,rows:19,pointe:"4",ballg:50,ballm:120};
+const DEF={pat:"link",mode:"age",age:"8 ans",head:52,ease:-1,hook:"4",st:17,rows:19,stBr:16,rowsBr:8.5,pointe:"4",pointeBr:"2",ballg:50,ballm:120};
 const HOOK_ORDRE=["2.5","3","3.5","4","4.5","5","5.5","6"];
-const LIMITES={head:[40,68],st:[8,30],rows:[8,35],ballg:[10,500],ballm:[20,1000]};
+const LIMITES={head:[40,68],st:[8,30],rows:[8,35],stBr:[8,30],rowsBr:[4,20],ballg:[10,500],ballm:[20,1000]};
 function propre(r){
   r=Object.assign({},DEF,r&&typeof r==="object"?r:{});
   if(!PATTERNS[r.pat]) r.pat=DEF.pat;
@@ -387,6 +420,7 @@ function propre(r){
   if(r.mode!=="head") r.mode="age";
   r.ease=[-2,-1,1].includes(+r.ease)?+r.ease:-1;
   r.pointe=["3","4","5"].includes(String(r.pointe))?String(r.pointe):"4";
+  r.pointeBr=["1","2"].includes(String(r.pointeBr))?String(r.pointeBr):"2";
   for(const [k,[a,b]] of Object.entries(LIMITES)){ const v=+r[k]; r[k]=v>=a&&v<=b?v:DEF[k]; }
   return r;
 }
@@ -535,9 +569,14 @@ function vueAide(){
   app.innerHTML=`
     <header class="hd"><h1>Aide</h1><p class="mut">Les bases pour suivre un patron.</p></header>
     <section class="bloc"><h2>Abréviations</h2>
-      <dl class="abbr"><dt>ml</dt><dd>maille en l'air</dd><dt>ms</dt><dd>maille serrée</dd><dt>aug</dt><dd>augmentation : 2 ms dans la même maille</dd><dt>mc</dt><dd>maille coulée</dd><dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd><dt>(18)</dt><dd>nombre de mailles à la fin du tour</dd></dl></section>
+      <dl class="abbr"><dt>ml</dt><dd>maille en l'air</dd><dt>ms</dt><dd>maille serrée</dd><dt>br</dt><dd>bride</dd><dt>aug</dt><dd>augmentation : 2 mailles (ms ou br) dans la même maille</dd><dt>mc</dt><dd>maille coulée</dd><dt>( … ) × 6</dt><dd>répéter 6 fois ce qui est entre parenthèses</dd><dt>(18)</dt><dd>nombre de mailles à la fin du tour</dd></dl></section>
     <section class="bloc"><h2>Lire une ligne de patron</h2>
       <p class="mut" style="margin:0"><b style="font-family:var(--mono);color:var(--ink)">T9 : (1 ms, aug) × 6 (18)</b> veut dire : au tour 9, fais 1 maille serrée, puis 2 mailles serrées dans la maille suivante, et recommence 6 fois. À la fin du tour, tu dois avoir 18 mailles.</p></section>
+    <section class="bloc"><h2>La bride</h2>
+      <ol><li>Enroule le fil une fois autour du crochet (un « jeté »).</li><li>Pique dans la maille et ramène le fil : tu as 3 boucles sur le crochet.</li><li>Jeté, puis passe à travers 2 boucles.</li><li>Jeté, puis passe à travers les 2 dernières boucles.</li></ol>
+      <p class="hint">Une bride est environ deux fois plus haute qu'une maille serrée : le bonnet monte vite.</p></section>
+    <section class="bloc"><h2>Piquer dans le brin arrière</h2>
+      <p class="mut" style="margin:0">Le haut de chaque maille forme un petit « V » couché, avec deux brins. Pour le bord du bonnet Link, pique seulement dans le brin de derrière (le plus loin de toi). Le brin de devant reste libre et dessine des côtes : c'est le plus simple pour remplacer les côtes au tricot.</p></section>
     <section class="bloc"><h2>Le cercle magique</h2>
       <ol><li>Enroule le fil autour de deux doigts pour former une boucle.</li><li>Pique dans la boucle, ramène le fil, puis fais 1 maille en l'air pour bloquer.</li><li>Crochète 6 mailles serrées dans la boucle.</li><li>Tire sur le bout du fil pour fermer le cercle.</li></ol>
       <p class="hint">Plus facile : 2 mailles en l'air, puis 6 mailles serrées dans la première.</p></section>
@@ -570,10 +609,14 @@ function vueReglages(id){
     <div class="seg">${[[-2,"Ajusté"],[-1,"Normal"],[1,"Ample"]].map(([v,l])=>`<button data-ease="${v}" class="${reg.ease===v?"on":""}">${l}</button>`).join("")}</div>
     <div class="q">Ton crochet</div>
     <div class="hooks">${HOOK_ORDRE.map(h=>`<button data-hook="${h}" class="hook ${reg.hook===h?"on":""}">${h.replace(".",",")}<small>mm</small></button>`).join("")}</div>
-    <div class="q">Ton échantillon · 10 cm</div>
+    ${id==="link"?`<div class="q">Ton échantillon en brides · 10 cm</div>
+    <div class="steppers">${stepper("stBr","brides")}${stepper("rowsBr","rangs")}</div>
+    <p class="hint">Prérempli d'après ton crochet (estimation). Crochète un carré en brides et corrige. Le bord en côtes fera environ ${fmt(c.bord,0)} cm de tour : un peu serré, pour bien tenir.</p>
+    <div class="q">Pointe</div><div class="seg">${[["2","Très longue"],["1","Moins longue"]].map(([v,l])=>`<button data-pointebr="${v}" class="${reg.pointeBr===v?"on":""}">${l}</button>`).join("")}</div>
+    <p class="hint">${reg.pointeBr==="2"?"Comme le modèle de la photo : 2 augmentations tous les 2 tours. La pointe pend dans le dos.":"2 augmentations à chaque tour : la pointe est environ moitié moins longue."}</p>`
+    :`<div class="q">Ton échantillon · 10 cm</div>
     <div class="steppers">${stepper("st","mailles")}${stepper("rows","rangs")}</div>
-    <p class="hint">Prérempli d'après ton crochet (estimation). Mesure ton carré d'essai et corrige.</p>
-    ${P.pointe?`<div class="q">Pointe</div><div class="seg">${[["3","Courte"],["4","Moyenne"],["5","Longue"]].map(([v,l])=>`<button data-pointe="${v}" class="${reg.pointe===v?"on":""}">${l}</button>`).join("")}</div>`:""}
+    <p class="hint">Prérempli d'après ton crochet (estimation). Mesure ton carré d'essai et corrige.</p>`}
     <div class="q">Ta pelote</div>
     <div class="steppers">${stepper("ballg","grammes")}${stepper("ballm","mètres")}</div>
     ${Math.abs(diff)>2.5?`<p class="note">Avec cet échantillon, le plus proche est ${c.N} mailles, soit ${fmt(c.circ)} cm de tour : ${fmt(Math.abs(diff))} cm ${diff>0?"de plus":"de moins"} que visé. Essaie un autre ajustement.</p>`:""}
@@ -613,15 +656,15 @@ function texteVue(p,c,l,s){
   const R=c.res.rounds, pos=s/R;
   if(l.fin) return "<b>Dernier tour</b> : le bord du bonnet.";
   if(PATTERNS[p.reg.pat].vue==="cone"){
-    if(!l.inc && l.n===c.N && s>1) return "<b>Tu es dans le bas du bonnet</b> : on monte tout droit, sans augmenter.";
-    return `<b>Tu es ici</b>, ${pos<.33?"près de la pointe":pos<.66?"au milieu du cône":"en bas du cône"}. Le bonnet s'élargit d'un tour d'augmentations tous les ${c.k} tours.`;
+    if(l.bord) return "<b>Tu fais le bord</b> : des côtes au crochet qui resserrent le bonnet pour qu'il tienne sur la tête.";
+    return `<b>Tu es ici</b>, ${pos<.33?"près de la pointe":pos<.66?"au milieu du cône":"en bas du cône"}. Le bonnet s'élargit de 2 mailles ${c.k>1?`tous les ${c.k} tours`:"à chaque tour"}.`;
   }
   if(l.inc||s===1) return "<b>Tu fais le dessus du bonnet</b> : un disque plat qui grandit à chaque tour (vu d'en haut).";
   return "<b>Tu montes le tour de tête</b>, sans augmenter (vu de côté).";
 }
 function finitionsListe(pat){
   return pat==="link"
-    ? ["Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.","Pour que la pointe retombe sur le côté comme dans le jeu, pose le bonnet sur une tête (ou un bol) et couds la pointe contre le côté avec 2 ou 3 points discrets.","Pour une pointe plus ferme, glisse un peu de bourre dans les 10 derniers centimètres."]
+    ? ["Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.","La pointe pend dans le dos, comme sur la photo du modèle : pas besoin de la coudre.","Si le bord est trop large, refais-le avec un crochet plus petit. S'il serre trop, refais-le avec un crochet plus gros."]
     : ["Rentre tous les fils avec l'aiguille à laine, dans l'envers sur quelques centimètres, puis coupe.","Option : un pompon au sommet, ou un revers en repliant les 4 derniers centimètres."];
 }
 function materiel(p,c){
@@ -640,7 +683,7 @@ function vueProjet(p){
     corps=`<section class="round"><span class="tt">${PATTERNS[p.reg.pat].nom} · ${pourQui(p.reg)}</span>
       <div class="chips"><span class="chip">${c.N} mailles</span><span class="chip">${R} tours</span><span class="chip">≈ ${fmt(c.height,0)} cm</span><span class="chip">${c.metres} m</span></div></section>
       <section class="bloc"><h2>Matériel</h2>${materiel(p,c)}</section>
-      <section class="bloc"><h2>Échantillon</h2><p class="mut" style="margin:0">Ton carré d'essai doit faire <b style="color:var(--ink)">${fmtN(p.reg.st)} mailles et ${fmtN(p.reg.rows)} rangs</b> pour 10 cm. Sinon, reviens aux réglages et commence un nouvel ouvrage avec tes nombres.</p></section>
+      <section class="bloc"><h2>Échantillon</h2><p class="mut" style="margin:0">Ton carré d'essai doit faire <b style="color:var(--ink)">${p.reg.pat==="link"?`${fmtN(p.reg.stBr)} brides et ${fmtN(p.reg.rowsBr)} rangs de brides`:`${fmtN(p.reg.st)} mailles et ${fmtN(p.reg.rows)} rangs`}</b> pour 10 cm. Sinon, reviens aux réglages et commence un nouvel ouvrage avec tes nombres.</p></section>
       <section class="bloc"><h2>Spirale</h2><p class="mut" style="margin:0">On ne ferme pas les tours : pose un marqueur dans la première maille et remonte-le à chaque tour.</p></section>`;
   } else if(s<=R){
     const t=tours[s-1], i=t.li, l=c.res.lines[i], kd=kind(l,i);
@@ -680,9 +723,10 @@ function vueProjet(p){
 function texteComplet(p,c){
   const L=[PATTERNS[p.reg.pat].nom.toUpperCase()+" · "+pourQui(p.reg),
     `${c.N} mailles au plus large (≈ ${fmt(c.circ)} cm), ${c.res.rounds} tours`,
-    `Crochet ${p.reg.hook.replace(".",",")} mm, échantillon ${fmtN(p.reg.st)} mailles et ${fmtN(p.reg.rows)} rangs pour 10 cm`,
+    p.reg.pat==="link" ? `Crochet ${p.reg.hook.replace(".",",")} mm, échantillon ${fmtN(p.reg.stBr)} brides et ${fmtN(p.reg.rowsBr)} rangs pour 10 cm`
+      : `Crochet ${p.reg.hook.replace(".",",")} mm, échantillon ${fmtN(p.reg.st)} mailles et ${fmtN(p.reg.rows)} rangs pour 10 cm`,
     `Laine : environ ${c.metres} m (${c.balls} pelote${c.balls>1?"s":""})`,"",
-    "ml = maille en l'air, ms = maille serrée, aug = 2 ms dans la même maille, mc = maille coulée","Travail en spirale, sans joindre les tours.",""];
+    "ml = maille en l'air, ms = maille serrée, br = bride, aug = 2 mailles dans la même maille, mc = maille coulée","Travail en spirale, sans joindre les tours.",""];
   c.res.lines.forEach(l=>{ if(l.sec) L.push("— "+l.sec+" —"); L.push(`${l.t} : ${l.x} (${l.n})`); });
   L.push("","Finitions :",...finitionsListe(p.reg.pat).map(x=>"- "+x));
   return L.join("\n");
@@ -913,10 +957,11 @@ document.addEventListener("click",async e=>{
   // Réglages
   if(b.dataset.age){ if(b.dataset.age==="cm") reg.mode="head"; else { reg.mode="age"; reg.age=b.dataset.age; } }
   else if(b.dataset.ease) reg.ease=+b.dataset.ease;
-  else if(b.dataset.hook){ reg.hook=b.dataset.hook; [reg.st,reg.rows]=HOOKS[reg.hook]; }
+  else if(b.dataset.hook){ reg.hook=b.dataset.hook; [reg.st,reg.rows]=HOOKS[reg.hook]; [reg.stBr,reg.rowsBr]=HOOKS_BR[reg.hook]; }
   else if(b.dataset.pointe) reg.pointe=b.dataset.pointe;
+  else if(b.dataset.pointebr) reg.pointeBr=b.dataset.pointebr;
   else if(b.dataset.step){ const k=b.dataset.step, [a,z]=LIMITES[k]; reg[k]=Math.min(z,Math.max(a,Math.round((reg[k]+ +b.dataset.d)*10)/10)); }
-  if(h.startsWith("patron-") && (b.dataset.age||b.dataset.ease||b.dataset.hook||b.dataset.pointe||b.dataset.step)){
+  if(h.startsWith("patron-") && (b.dataset.age||b.dataset.ease||b.dataset.hook||b.dataset.pointe||b.dataset.pointebr||b.dataset.step)){
     saveReg(); const y=window.scrollY; vueReglages(reg.pat); window.scrollTo(0,y); return;
   }
   if(b.id==="go"){

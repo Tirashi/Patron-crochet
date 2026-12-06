@@ -23,3 +23,5 @@ Idées de patrons et de fonctions. ✅ fait, ❌ abandonné (avec la raison), �
 - ✅ Photo d'un patron importé, prise avec le téléphone (29/11).
 - ⏸ Bibliothèque familiale : patrons importés (et photos) partagés entre les téléphones par Supabase, protégés par le code familial de la Ludothèque. En pause le 29/11 : pas de script SQL pour le moment. En attendant : le lien de partage `#import=`.
 - Partage vers l'appli depuis le menu « Partager » d'Android (manifeste `share_target`), pour ouvrir un fichier de patron directement.
+- ✅ Bonnet Link en brides, très long, d'après un bonnet déjà réalisé (06/12) ; remplace la version en mailles serrées.
+- Bord en vraies côtes au crochet (brides en relief avant et arrière), plus élastique, pour plus tard.

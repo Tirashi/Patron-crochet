@@ -2,7 +2,7 @@
 
 Petite application web qui génère des patrons de crochet adaptés à la taille de la tête, au crochet et à l'échantillon de la personne qui crochète.
 
-- Patrons : bonnet Link (Zelda) et bonnet rond classique, présentés en cartes sur l'accueil.
+- Patrons : bonnet Link (Zelda) très long en brides, d'après un bonnet déjà réalisé, avec un bord en côtes au crochet ; bonnet rond classique, présentés en cartes sur l'accueil.
 - Réglages en gros boutons : âge ou tour de tête, ajustement, longueur de la pointe, crochet (2,5 à 6 mm), échantillon (mailles et rangs pour 10 cm), pelote. Le nombre de mailles, de tours, la hauteur et la laine se recalculent aussitôt.
 - Pas à pas : un tour par écran, avec la consigne expliquée en mots simples, un petit dessin qui montre où on en est, et un gros bouton « Tour fait ». L'écran reste allumé.
 - Mes patrons : un patron de magazine ou de kit, transcrit par Claude à partir de photos, se colle dans « Importer un patron ». Il reste sur le téléphone. Les peluches en plusieurs pièces ont un sommaire, un pas à pas par pièce (pièces en double comptées), les tours en couleur avec une case à cocher par fil, et les étapes hors tours (yeux, rembourrage, montage) sur des écrans à part.
@@ -30,3 +30,5 @@ Réglages du dépôt → Pages → *Deploy from a branch* → branche `main`, do
 | Police IBM Plex Mono | IBM (Mike Abbink, Bold Monday) | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/IBM+Plex+Mono) |
 
 Les patrons sont calculés par l'application (aucun patron publié n'a été repris). « The Legend of Zelda » et Link appartiennent à Nintendo ; le bonnet n'en est qu'une évocation.
+
+Le bonnet Link en brides suit la méthode partagée par **_orogoro_** en commentaire sous la vidéo de son bonnet (réseaux sociaux, décembre 2026) : 4 brides dans un cercle magique, 2 augmentations tous les 2 tours. Son bord tricoté est remplacé ici par un bord au crochet.
