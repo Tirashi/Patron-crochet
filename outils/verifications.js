@@ -78,6 +78,8 @@ if (F.erreurs.length !== 3) ko(`import : ${F.erreurs.length} erreurs repérées 
 if (separerPatrons(ESSAI + "\n\n" + ESSAI.replace("Balle d'essai", "Autre")).length !== 2) ko("import : plusieurs patrons collés");
 const D = lirePatron("PATRON Boîte d'essai\nPIÈCE Fond\nT1 : 12 demi-br dans un anneau magique [12]\nT2 : 12 aug [24]\nT3 : (1 demi-br, 1 aug) 12 fois [36]\nT4 : 1 demi-br en relief arrière dans chaque m [36]");
 if (D.erreurs.length || D.verifies !== 4) ko(`import : demi-brides ${D.verifies}/4 vérifiés, ${D.erreurs.join(" / ")}`);
+const B = lirePatron("PATRON Bord d'essai\nPIÈCE Pied\nT1 : 6 ml [6]\nT2 : 5 ms en commençant dans la 2e maille [5]\nT3 : 4 ms le long du côté, 5 ms, 4 ms le long de l'autre côté, 5 ms [18]\nT4 : 18 ms [18]\nT5 : 18 ms [17]");
+if (B.erreurs.length !== 1 || !/tour 5/.test(B.erreurs[0])) ko("import : travail le long d'un bord " + B.erreurs.join(" / "));
 if (enMots("(1 demi-br, 1 aug) 12 fois") !== "« 1 demi-bride, 1 augmentation » 12 fois.") ko("import : demi-brides en mots " + enMots("(1 demi-br, 1 aug) 12 fois"));
 if (enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms") !== "1 maille serrée, « 3 mailles serrées, 1 diminution » 7 fois, 2 mailles serrées.") ko("import : consigne en mots " + enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms"));
 

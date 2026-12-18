@@ -381,8 +381,10 @@ function lirePatron(texte){
     pc.etapes.forEach(e=>{ if(e.type!=="tour") return;
       if(e.a!==attendu) P.erreurs.push(`${pc.nom} : après le tour ${attendu-1}, la notice passe au tour ${e.a}.`);
       attendu=e.b+1; e.fil=fil; e.segs=segments(e.texte,fil); fil=filFinal(e.texte,fil);
+      // Travail le long d'un bord ou à plat depuis la 2e maille : les mailles crochetées ne se comparent pas au rang d'avant
+      const surBord=/le long|autour|entre chaque rang|2e maille|chaînette/i.test(e.texte);
       for(let r=e.a;r<=e.b;r++){ P.tours++; const c=compter(e.texte,prev);
-        if(c){ P.verifies++; if((r>1&&c[0]!==prev)||c[1]!==e.n) P.erreurs.push(`${pc.nom}, tour ${r} : ${c[0]} mailles crochetées pour ${prev} au tour d'avant, ${c[1]} obtenues pour ${e.n} annoncées.`); }
+        if(c){ P.verifies++; if((r>1&&!surBord&&c[0]!==prev)||c[1]!==e.n) P.erreurs.push(`${pc.nom}, tour ${r} : ${c[0]} mailles crochetées pour ${prev} au tour d'avant, ${c[1]} obtenues pour ${e.n} annoncées.`); }
         prev=e.n; }
       e.segs.forEach(sg=>{ const c=compter(sg.texte,prev); sg.n=c?c[1]:0; });
     });
