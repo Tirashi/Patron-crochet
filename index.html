@@ -216,11 +216,21 @@ function genLinkBr(p){
     ex:"Fais un cercle magique et 3 mailles en l'air (elles servent juste à monter à la hauteur d'une bride et ne comptent pas). Puis 4 brides dans le cercle, et serre-le."});
   const simples=(q,nn)=>{ if(q<=0) return; const a=r+1,b=r+q; r=b; br+=q*nn;
     lines.push({t:q>1?`T${a} à T${b}`:`T${a}`, x:"1 br dans chaque maille", n:nn, ex:"Fais 1 bride dans chaque maille, sans augmenter."}); };
-  simples(p.k-1,4);
-  while(n<p.N){ const prev=n, m=prev/2-1; n+=2; r++; br+=n;
+  // p.rat = {r, n} : à partir de ce tour (déjà fait, n mailles), on élargit vite pour rattraper une tension plus serrée
+  const vite=()=>p.rat && r>=p.rat.r;
+  if(!vite()) simples(p.k-1,4);
+  while(n<p.N && !vite()){ const prev=n, m=prev/2-1; n+=2; r++; br+=n;
     lines.push({t:"T"+r, x:`(${m} br, 1 aug) × 2`, n, inc:true,
       ex:`Fais ${m} bride${m>1?"s":""}, puis 2 brides dans la maille suivante. Recommence une 2ᵉ fois.`});
-    simples(p.k-1,n); }
+    if(!vite()) simples(p.k-1,n); }
+  if(vite() && n<p.N){
+    let premier=true;
+    while(n<p.N){ const prev=n, par4=(p.N-n>=4 && n%4===0), g=par4?4:2, m=prev/g-1; n+=g; r++; br+=n;
+      lines.push({t:"T"+r, x:`(${m} br, 1 aug) × ${g}`, n, inc:true, sec: premier?"Rattrapage : on élargit plus vite":undefined,
+        ex:`Fais ${m} bride${m>1?"s":""}, puis 2 brides dans la maille suivante. Recommence ${g===4?"4 fois en tout":"une 2ᵉ fois"}.`});
+      premier=false; }
+    simples(2,n);
+  }
   r++; ms+=p.N;
   lines.push({t:"T"+r, x:"1 ms dans le brin arrière de chaque maille", n:p.N, bord:true, sec:"Le bord (côtes au crochet)",
     ex:"On passe aux mailles serrées, avec le même crochet : fais 1 maille serrée dans chaque maille, en piquant seulement dans le brin de derrière (le plus loin de toi). Ça dessine des côtes, et les mailles serrées, plus étroites que les brides, resserrent le bord."});
@@ -278,7 +288,7 @@ function compute(s){
     N = Math.max(12, Math.round(target*s.stBr/10/2)*2); circ = N*10/s.stBr; k = +s.pointeBr;
     const [stMs,rowsMs] = HOOKS[s.hook];   // bord en ms avec le même crochet : plus étroit que les brides, il serre
     band = Math.max(4, Math.round(4*rowsMs/10)); bord = N*10/stMs;
-    res = genLinkBr({N,k,band});
+    res = genLinkBr({N,k,band,rat:s.rat});
     height = res.cone*10/s.rowsBr + (band+1)*10/rowsMs;
     fil = res.br*(10/s.stBr)*CM_PER_ST*CM_PAR_BR + res.ms*(10/stMs)*CM_PER_ST;
     alt = [N-2,N+2].map(n=>({n,circ:n*10/s.stBr}));
@@ -379,7 +389,8 @@ function lirePatron(texte){
     if((m=l.match(/^REPRISE\s+T?\s*(\d+)\s*\[(\d+)\]/i))){ piece.etapes.push({type:"reprise",r:+m[1],n:+m[2]}); return; }
     // MESURE 50-52 : consigne si la mesure n'est pas bonne (contrôle de taille, en cm)
     if((m=l.match(/^MESURE\s+(\d+(?:[.,]\d+)?)\s*(?:-|à)\s*(\d+(?:[.,]\d+)?)\s*(?:cm)?\s*(?::\s*(.*))?$/i))){
-      piece.etapes.push({type:"mesure",min:+m[1].replace(",","."),max:+m[2].replace(",","."),texte:(m[3]||"").trim()}); return; }
+      let texte=(m[3]||"").trim(), alt=""; const v=texte.match(/\s*>>\s*([\w-]+)\s*$/); if(v){ alt=v[1]; texte=texte.slice(0,v.index).trim(); }
+      piece.etapes.push({type:"mesure",min:+m[1].replace(",","."),max:+m[2].replace(",","."),texte,alt}); return; }
     if((m=l.match(/^T(?:ours?)?\s*(\d+)\s*(?:[-–à]\s*T?\s*(\d+))?\s*(?:\(\d+ tours?\))?\s*:\s*(.+?)\s*\[(\d+)\]\s*\.?$/i))){
       piece.etapes.push({type:"tour",a:+m[1],b:+(m[2]||m[1]),texte:m[3].trim(),n:+m[4]}); return; }
     P.avert.push(`Ligne ${i+1} pas comprise : ${l}`);
@@ -426,11 +437,16 @@ function controles(reg,c){
   const dejà=new Set(); return out.filter(x=>!dejà.has(x.r)&&dejà.add(x.r));
 }
 // Bonnet Link : nouvel échantillon d'après la mesure du tour (n mailles pour cm). Jamais moins de mailles qu'on n'en a déjà.
-function recalcLink(reg,n,cm){
+function recalcLink(reg,n,cm,r){
+  const base={...reg}; delete base.rat;
   let stBr=Math.round(n/cm*10*10)/10;
-  let r2={...reg,stBr}, c2=compute(r2);
-  if(c2.N<n){ stBr=n*10/c2.target; r2={...reg,stBr}; c2=compute(r2); }
-  return {reg:r2,c:c2,mesure:Math.round(n/cm*10*10)/10};
+  let r2={...base,stBr}, c2=compute(r2);
+  if(c2.N<n){ stBr=n*10/c2.target; r2={...base,stBr}; c2=compute(r2); }
+  const c0=compute(reg); let vite=false;
+  // Écart vu tard (déjà les trois quarts des mailles prévues) : au rythme du modèle, la pointe s'allongerait beaucoup ;
+  // on élargit donc vite à partir du tour fait. Vu tôt, on garde le rythme du modèle (la pointe s'allonge un peu).
+  if(r && c2.N>n && n>=0.75*c0.N && c2.res.rounds-c0.res.rounds>4){ const r3={...r2,rat:{r,n}}, c3=compute(r3); r2=r3; c2=c3; vite=true; }
+  return {reg:r2,c:c2,mesure:Math.round(n/cm*10*10)/10,vite};
 }
 // Patrons fixes proposés par l'appli (écrits pour elle, au format d'import)
 const PATRONS_APPLI = {
@@ -449,7 +465,7 @@ T80 : (21 br, 1 aug) 4 fois [92]
 T81 : (22 br, 1 aug) 4 fois [96]
 T82 : (23 br, 1 aug) 4 fois [100]
 T83 : (49 br, 1 aug) 2 fois [102]
-MESURE 50-52 : S'il manque plus d'un centimètre, fais un tour de plus avant de continuer : (50 br, 1 aug) 2 fois, pour 104 mailles (les tours suivants en auront 104 au lieu de 102).
+MESURE 50-52 : S'il manque plus d'un centimètre, touche « Corriger la suite » : un tour de plus pour arriver à 104 mailles. >> app-link78-104
 T84-85 : 1 br dans chaque m [102]
 T86 : 1 ms dans chaque m, dans le brin arrière [102]
 T87 : 1 ms dans chaque m, dans le brin arrière [102]
@@ -458,8 +474,22 @@ T88-93 : 1 ms dans chaque m, dans le brin arrière [102]
 T94 : 1 mc dans chaque m [102]
 ÉTAPE Coupe le fil en laissant 15 cm, rentre tous les fils. La pointe pend dans le dos : pas besoin de la coudre.`
 };
+// Variante à 104 mailles : mêmes étapes jusqu'au contrôle du tour 83, puis un tour de plus (cachée de l'accueil)
+PATRONS_APPLI["app-link78-104"] = PATRONS_APPLI["app-link78"]
+  .replace("PATRON Bonnet Link : reprise au tour 78","PATRON Bonnet Link : reprise au tour 78 (104 mailles)")
+  .replace(/MESURE 50-52 :[^\n]*/,"MESURE 50-52 : Suite corrigée : on ajoute un tour pour arriver à 104 mailles.")
+  .replace(/T84-85 : 1 br dans chaque m \[102\][\s\S]*$/,`T84 : (50 br, 1 aug) 2 fois [104]
+MESURE 51-53 : S'il manque encore beaucoup, recompte tes mailles : il doit y en avoir 104.
+T85-86 : 1 br dans chaque m [104]
+T87 : 1 ms dans chaque m, dans le brin arrière [104]
+T88 : 1 ms dans chaque m, dans le brin arrière [104]
+MESURE 47-51 : Essaie le bonnet sur la tête de l'enfant : le bord doit tenir sans serrer. Trop serré : défais le bord et refais-le avec un crochet plus gros. Trop large : avec un crochet plus petit.
+T89-94 : 1 ms dans chaque m, dans le brin arrière [104]
+T95 : 1 mc dans chaque m [104]
+ÉTAPE Coupe le fil en laissant 15 cm, rentre tous les fils. La pointe pend dans le dos : pas besoin de la coudre.`);
+const VARIANTES = new Set(["app-link78-104"]);
 
-if (typeof module!=="undefined") module.exports={controles,recalcLink,PATRONS_APPLI,compute,AGES,HOOKS,HOOKS_BR,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
+if (typeof module!=="undefined") module.exports={controles,recalcLink,PATRONS_APPLI,VARIANTES,compute,AGES,HOOKS,HOOKS_BR,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
 </script>
 
 <script>
@@ -484,6 +514,7 @@ function propre(r){
   r.ease=[-2,-1,1].includes(+r.ease)?+r.ease:-1;
   r.pointe=["3","4","5"].includes(String(r.pointe))?String(r.pointe):"4";
   r.pointeBr=["1","2"].includes(String(r.pointeBr))?String(r.pointeBr):"2";
+  if(!(r.rat && +r.rat.r>0 && +r.rat.n>0)) delete r.rat; else r.rat={r:+r.rat.r,n:+r.rat.n};
   for(const [k,[a,b]] of Object.entries(LIMITES)){ const v=+r[k]; r[k]=v>=a&&v<=b?v:DEF[k]; }
   return r;
 }
@@ -610,7 +641,7 @@ function vueAccueil(){
     <div class="grid">
       ${Object.keys(PATTERNS).map(id=>{ const c=compute({...reg,pat:id}); const C=CARDS[id];
         return `<a class="card" href="#patron-${id}" style="--c:${C.couleur}">${C.svg}<b>${PATTERNS[id].nom}</b><small>${C.niveau} · ${c.res.rounds} tours</small></a>`; }).join("")}
-      ${Object.keys(PATRONS_APPLI).map(id=>{ const P=patronLu(id), ph=photoDe(id);
+      ${Object.keys(PATRONS_APPLI).filter(id=>!VARIANTES.has(id)).map(id=>{ const P=patronLu(id), ph=photoDe(id);
         return `<a class="card ${ph?"ph":""}" href="#mon-${id}" style="--c:#9ad48a${ph?`;background-image:linear-gradient(rgba(0,0,0,0) 35%,rgba(0,0,0,.7)),url(${ph})`:""}"><span class="tag">Reprise</span>${ph?"":CARDS.link.svg}<b>${esc(P.nom)}</b><small>Pour un bonnet déjà commencé</small></a>`; }).join("")}
       ${BIENTOT.map(b=>`<div class="card soon" style="--c:${b.couleur}" aria-disabled="true"><span class="tag">Bientôt</span>${b.svg}<b>${b.nom}</b><small>${b.niveau}</small></div>`).join("")}
     </div>`;
@@ -928,6 +959,8 @@ function verifierMesure(b){
   const d=b.dataset;
   if(d.min!==undefined){ // étape MESURE d'un patron importé
     const min=+d.min, max=+d.max;
+    if(cm<min && d.alt && patronLu(d.alt)){
+      z.innerHTML=`<p class="note">Il manque ${fmt(min-cm)} cm.</p><button class="go" id="variante" data-alt="${esc(d.alt)}">Corriger la suite du patron</button>`; return; }
     z.innerHTML = cm<min ? `<p class="note">Il manque ${fmt(min-cm)} cm. Lis la consigne ci-dessous.</p>`
       : cm>max ? `<p class="note">C'est ${fmt(cm-max)} cm de trop. Lis la consigne ci-dessous.</p>`
       : `<p class="okv">✓ C'est la bonne taille, tu peux continuer.</p>`;
@@ -943,10 +976,10 @@ function verifierMesure(b){
     z.innerHTML=`<p class="note">Ton disque fait ${fmt(cm)} cm au lieu de ${fmt(exp)} : ta tension est d'environ ${fmt(st)} mailles pour 10 cm (le patron suppose ${fmtN(p.reg.st)}). Le bonnet serait ${ecart<0?"trop petit":"trop grand"}. Le plus sûr : recommencer un ouvrage avec ${fmt(st)} mailles dans l'échantillon, ou changer de crochet.</p>`;
     return;
   }
-  const R=recalcLink(p.reg,n,cm), c0=compute(p.reg), plus=R.c.res.rounds-c0.res.rounds;
+  const R=recalcLink(p.reg,n,cm,p.etape), c0=compute(p.reg), plus=R.c.res.rounds-c0.res.rounds;
   z.innerHTML=`<p class="note">Ton tour fait ${fmt(cm)} cm au lieu de ${fmt(exp)} : tu crochètes environ <b>${fmt(R.mesure)} brides pour 10 cm</b> (le patron suppose ${fmtN(p.reg.stBr)}). Le bonnet ferait ${fmt(c0.circ*cm/exp,0)} cm de tour au lieu de ${fmt(c0.target,0)}.</p>
-    <p class="hint">En recalculant, le bonnet ira jusqu'à ${R.c.N} mailles et ${R.c.res.rounds} tours${plus>0?` (${plus} tours de plus : la pointe sera plus longue)`:plus<0?` (${-plus} tours de moins)`:""}. Les tours déjà faits ne changent pas.</p>
-    <button class="go" id="recalc" data-st="${R.reg.stBr}">Recalculer la suite avec ma tension</button>`;
+    <p class="hint">En recalculant, le bonnet ira jusqu'à ${R.c.N} mailles et ${R.c.res.rounds} tours${plus>0?` (${plus} tours de plus)`:plus<0?` (${-plus} tours de moins)`:""}${R.vite?" : pour ne pas trop allonger la pointe, il s'élargira plus vite, avec 4 augmentations par tour":""}. Les tours déjà faits ne changent pas.</p>
+    <button class="go" id="recalc" data-reg="${esc(JSON.stringify(R.reg))}">Recalculer la suite avec ma tension</button>`;
 }
 
 /* ===== Pas à pas d'une pièce ===== */
@@ -988,7 +1021,7 @@ function vuePiece(p,i){
     if(st.type==="mesure"){
       bouton="Continuer ✓";
       corps=debut+carteMesure(`Mesure le tour sans tirer : il doit faire entre ${fmtN(e.min)} et ${fmtN(e.max)} cm.`,
-        `data-min="${e.min}" data-max="${e.max}"`, e.texte ? `<p class="expl">${filsHTML(e.texte)}</p>` : "");
+        `data-min="${e.min}" data-max="${e.max}" data-alt="${esc(e.alt||"")}"`, e.texte ? `<p class="expl">${filsHTML(e.texte)}</p>` : "");
     } else if(st.type==="etape"){
       bouton="C'est fait ✓";
       const avant = nx&&nx.type==="tour" ? `À faire avant le tour ${nx.r}` : x.pc.montage ? `Montage · étape ${L.local+1} sur ${len}` : "À faire";
@@ -1099,9 +1132,13 @@ document.addEventListener("click",async e=>{
   // Contrôles de taille
   if(b.id==="mesure-ok"){ verifierMesure(b); return; }
   if(b.id==="recalc"){ const p=projetCourant(); if(!p) return;
-    p.reg={...p.reg,stBr:+b.dataset.st}; p.maj=Date.now(); saveProjets();
+    p.reg=JSON.parse(b.dataset.reg); p.maj=Date.now(); saveProjets();
     const c=compute(p.reg); msgMesure=`<p class="okv">✓ Suite recalculée : ${c.N} mailles au plus large, ${c.res.rounds} tours en tout.</p>`;
     vueProjet(p); return; }
+  if(b.id==="variante"){ const p=trouverProjet(app.dataset.projet), i=+app.dataset.piece; if(!p) return;
+    p.imp=b.dataset.alt; p.maj=Date.now(); if(projets.includes(p)) saveProjets();
+    msgMesure=`<p class="okv">✓ Suite corrigée : un tour de plus, puis 104 mailles.</p>`;
+    location.hash="piece-"+p.id+"-"+i; vuePiece(p,i); return; }
   // Patrons importés
   if(b.id==="imp-ajouter"){ ajouterImport(); return; }
   if(b.id==="inext"){ const p=trouverProjet(app.dataset.projet); if(p) bougerImp(p,+app.dataset.piece,1); return; }

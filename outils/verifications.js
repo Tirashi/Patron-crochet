@@ -5,7 +5,7 @@ const racine = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const ctx = { module: { exports: {} } }; vm.createContext(ctx); vm.runInContext(scripts[0], ctx);
-const { controles, recalcLink, PATRONS_APPLI, compute, AGES, HOOKS, HOOKS_BR, expand, explain, lirePatron, separerPatrons, pasPiece, enMots } = ctx.module.exports;
+const { controles, recalcLink, PATRONS_APPLI, VARIANTES, compute, AGES, HOOKS, HOOKS_BR, expand, explain, lirePatron, separerPatrons, pasPiece, enMots } = ctx.module.exports;
 
 let erreurs = 0;
 const ko = msg => { erreurs++; console.log("✗ " + msg); };
@@ -34,7 +34,7 @@ for (const pat of ["link", "rond"]) for (const [age] of AGES) for (const hook of
       const a = +m[1], b = +(m[2] || m[1]);
       if (a !== tour + 1 || b < a) ko(`${id} : tours non consécutifs à ${l.t}`);
       tour = b; total += (b - a + 1) * l.n;
-      if (l.inc && l.n !== prev + pas) ko(`${id} : ${l.t} augmente de ${l.n - prev}`);
+      if (l.inc && l.n !== prev + pas && !(pat === "link" && l.n === prev + 4)) ko(`${id} : ${l.t} augmente de ${l.n - prev}`);
       if (!l.inc && l.n !== prev && a > 1) ko(`${id} : ${l.t} change de ${prev} à ${l.n} sans augmentation`);
       prev = l.n;
     }
@@ -84,6 +84,12 @@ if (enMots("(1 demi-br, 1 aug) 12 fois") !== "« 1 demi-bride, 1 augmentation »
 if (enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms") !== "1 maille serrée, « 3 mailles serrées, 1 diminution » 7 fois, 2 mailles serrées.") ko("import : consigne en mots " + enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms"));
 
 // 4. Reprise, mesures et recalcul
+{ // la variante à 104 mailles a les mêmes étapes jusqu'au contrôle du tour 83
+  const a = pasPiece(lirePatron(PATRONS_APPLI["app-link78"]).pieces[0]), b = pasPiece(lirePatron(PATRONS_APPLI["app-link78-104"]).pieces[0]);
+  const i = a.findIndex((x, k) => x.type === "mesure" && lirePatron(PATRONS_APPLI["app-link78"]).pieces[0].etapes[x.ei].alt);
+  if (i < 0 || a.slice(0, i + 1).map(x => x.type + (x.r || "")).join() !== b.slice(0, i + 1).map(x => x.type + (x.r || "")).join()) ko("variante 104 : étapes décalées");
+  if (!VARIANTES.has("app-link78-104") || lirePatron(PATRONS_APPLI["app-link78-104"]).pieces[0].etapes.filter(e => e.type === "tour").pop().n !== 104) ko("variante 104 : comptes");
+}
 for (const [id, t] of Object.entries(PATRONS_APPLI)) {
   const P = lirePatron(t);
   if (P.erreurs.length || P.avert.length || P.verifies !== P.tours) ko(`${id} : ${P.erreurs.concat(P.avert).join(" / ")} (${P.verifies}/${P.tours} vérifiés)`);
@@ -93,11 +99,19 @@ if (pas78[1].type !== "tour" || pas78[1].r !== 78 || !pas78.some(x => x.type ===
 if (!lirePatron("PATRON R\nPIÈCE P\nREPRISE T10 [20]\nT11 : 22 ms [20]").erreurs.length) ko("reprise : un compte faux n'est pas repéré");
 const k8 = controles(base, ref);
 if (k8.length < 4 || !k8.some(k => k.sorte === "bord") || !k8.some(k => k.n === ref.N && k.sorte === "tour")) ko("contrôles du bonnet Link : " + JSON.stringify(k8));
-const re = recalcLink(base, 80, 40);   // le cas réel : 80 brides, 40 cm au tour 77
-if (re.mesure !== 20 || re.c.N !== 102) ko(`recalcul : ${re.mesure} brides/10 cm, ${re.c.N} mailles (attendu 20 et 102)`);
+const re = recalcLink(base, 80, 40, 77);   // le cas réel : 80 brides, 40 cm au tour 77
+if (re.mesure !== 20 || re.c.N !== 102 || !re.vite) ko(`recalcul : ${re.mesure} brides/10 cm, ${re.c.N} mailles, rattrapage ${re.vite} (attendu 20, 102, oui)`);
+{ // le rattrapage refait exactement la reprise : 84, 88, 92, 96, 100, 102 aux tours 78 à 83, puis 2 tours droits et le bord
+  const L = re.c.res.lines, t = expand(L), n = i => L[t[i - 1].li].n;
+  if ([78, 79, 80, 81, 82, 83, 84, 85].map(n).join() !== "84,88,92,96,100,102,102,102" || !L[t[85].li].bord) ko("rattrapage : " + [78, 79, 80, 81, 82, 83, 84, 85, 86].map(n).join());
+  const P78 = lirePatron(PATRONS_APPLI["app-link78"]);
+  if (P78.pieces[0].etapes.filter(e => e.type === "tour").slice(0, 6).map(e => e.n).join() !== "84,88,92,96,100,102") ko("reprise : comptes des tours 78 à 83");
+}
+const reTot = recalcLink(base, 22, 11, 19);   // écart vu tôt : on garde le rythme du modèle
+if (reTot.vite) ko("recalcul : rattrapage rapide choisi alors que l'écart est vu au tour 19");
 const re2 = recalcLink(base, 80, 60);  // tension lâche : on garde au moins les mailles déjà faites
 if (re2.c.N < 80) ko(`recalcul (tension lâche) : ${re2.c.N} mailles, moins que les 80 déjà faites`);
-for (const r of [re.reg, re2.reg]) { const a = expand(compute(base).res.lines), b = expand(compute(r).res.lines), lb = compute(r).res.lines, la = compute(base).res.lines;
+for (const r of [re.reg, re2.reg, reTot.reg]) { const a = expand(compute(base).res.lines), b = expand(compute(r).res.lines), lb = compute(r).res.lines, la = compute(base).res.lines;
   for (let i = 0; i < 77; i++) if (la[a[i].li].n !== lb[b[i].li].n) { ko(`recalcul : le tour ${i + 1} change`); break; } }
 if (controles({ ...base, pat: "rond" }, ref2).length !== 2) ko("contrôles du bonnet rond");
 
