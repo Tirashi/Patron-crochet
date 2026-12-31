@@ -170,6 +170,9 @@ h2{font:900 1.2rem/1.2 var(--font);margin:0}
 .special .sp{font-size:1.2rem;line-height:1.45;font-weight:700}
 .go2{display:grid;place-items:center;text-align:center;background:var(--primary);color:var(--primary-ink);border-radius:14px;min-height:52px;font-weight:900;padding:6px 14px}
 .okv{color:var(--acc);font-weight:800}
+.mesure{display:flex;gap:8px}
+.mesure input{flex:1;min-width:0;font:inherit;font-size:1.2rem;font-weight:800;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px}
+#mesure-msg{display:grid;gap:8px}
 .note ul{margin:6px 0 0;padding-left:1.2em}
 #imp-texte{min-height:220px}
 .card.ph{color:#fff;background:#222 center/cover no-repeat}
@@ -372,13 +375,20 @@ function lirePatron(texte){
     if(!piece){ P.avert.push(`Ligne ${i+1} ignorée : ${l}`); return; }
     if((m=l.match(/^fil\s+([^:]+)$/i))){ piece.fil=m[1].trim().toLowerCase(); return; }
     if((m=l.match(/^[ÉE]TAPE\s*:?\s*(.+)/i))){ piece.etapes.push({type:"etape",texte:m[1].trim()}); return; }
+    // REPRISE T77 [80] : la pièce reprend un ouvrage commencé (dernier tour fait, et ses mailles)
+    if((m=l.match(/^REPRISE\s+T?\s*(\d+)\s*\[(\d+)\]/i))){ piece.etapes.push({type:"reprise",r:+m[1],n:+m[2]}); return; }
+    // MESURE 50-52 : consigne si la mesure n'est pas bonne (contrôle de taille, en cm)
+    if((m=l.match(/^MESURE\s+(\d+(?:[.,]\d+)?)\s*(?:-|à)\s*(\d+(?:[.,]\d+)?)\s*(?:cm)?\s*(?::\s*(.*))?$/i))){
+      piece.etapes.push({type:"mesure",min:+m[1].replace(",","."),max:+m[2].replace(",","."),texte:(m[3]||"").trim()}); return; }
     if((m=l.match(/^T(?:ours?)?\s*(\d+)\s*(?:[-–à]\s*T?\s*(\d+))?\s*(?:\(\d+ tours?\))?\s*:\s*(.+?)\s*\[(\d+)\]\s*\.?$/i))){
       piece.etapes.push({type:"tour",a:+m[1],b:+(m[2]||m[1]),texte:m[3].trim(),n:+m[4]}); return; }
     P.avert.push(`Ligne ${i+1} pas comprise : ${l}`);
   });
   P.pieces.forEach(pc=>{
     let prev=0, fil=pc.fil, attendu=1;
-    pc.etapes.forEach(e=>{ if(e.type!=="tour") return;
+    pc.etapes.forEach(e=>{
+      if(e.type==="reprise"){ attendu=e.r+1; prev=e.n; return; }
+      if(e.type!=="tour") return;
       if(e.a!==attendu) P.erreurs.push(`${pc.nom} : après le tour ${attendu-1}, la notice passe au tour ${e.a}.`);
       attendu=e.b+1; e.fil=fil; e.segs=segments(e.texte,fil); fil=filFinal(e.texte,fil);
       // Travail le long d'un bord ou à plat depuis la 2e maille : les mailles crochetées ne se comparent pas au rang d'avant
@@ -397,9 +407,59 @@ function lirePatron(texte){
 // Plusieurs patrons collés à la suite : un bloc par ligne « PATRON »
 function separerPatrons(texte){ return texte.replace(/\r/g,"").split(/^(?=PATRON\s)/m).map(x=>x.trim()).filter(x=>/^PATRON\s/.test(x)); }
 // Les étapes d'une pièce, une par tour ou par consigne hors tour
-function pasPiece(pc){ const out=[]; pc.etapes.forEach((e,ei)=>{ if(e.type==="etape") out.push({type:"etape",ei}); else for(let r=e.a;r<=e.b;r++) out.push({type:"tour",ei,r,k:r-e.a+1,of:e.b-e.a+1}); }); return out; }
+function pasPiece(pc){ const out=[]; pc.etapes.forEach((e,ei)=>{ if(e.type==="reprise") return; if(e.type!=="tour") out.push({type:e.type,ei}); else for(let r=e.a;r<=e.b;r++) out.push({type:"tour",ei,r,k:r-e.a+1,of:e.b-e.a+1}); }); return out; }
 
-if (typeof module!=="undefined") module.exports={compute,AGES,HOOKS,HOOKS_BR,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
+// Tours où l'on mesure : {r, n, exp (cm attendus), sorte: "tour" | "diametre" | "bord"}
+function controles(reg,c){
+  const tours=expand(c.res.lines), out=[], N=c.N;
+  if(reg.pat==="link"){
+    const vus=new Set();
+    tours.forEach((t,ix)=>{ const l=c.res.lines[t.li], r=ix+1;
+      if(l.inc){ for(const f of [0.25,0.5,0.75,1]) if(!vus.has(f) && l.n>=N*f-0.001){ vus.add(f); out.push({r,n:l.n,exp:l.n*10/reg.stBr,sorte:"tour"}); } } });
+    const b=tours.findIndex(t=>c.res.lines[t.li].bord);
+    if(b>=0) out.push({r:b+2,n:N,exp:c.bord,sorte:"bord",tete:c.head});
+  } else {
+    const M=N/6;
+    out.push({r:Math.round(M/2),n:6*Math.round(M/2),exp:6*Math.round(M/2)*10/reg.st/Math.PI,sorte:"diametre"});
+    out.push({r:M,n:N,exp:N*10/reg.st/Math.PI,sorte:"diametre"});
+  }
+  const dejà=new Set(); return out.filter(x=>!dejà.has(x.r)&&dejà.add(x.r));
+}
+// Bonnet Link : nouvel échantillon d'après la mesure du tour (n mailles pour cm). Jamais moins de mailles qu'on n'en a déjà.
+function recalcLink(reg,n,cm){
+  let stBr=Math.round(n/cm*10*10)/10;
+  let r2={...reg,stBr}, c2=compute(r2);
+  if(c2.N<n){ stBr=n*10/c2.target; r2={...reg,stBr}; c2=compute(r2); }
+  return {reg:r2,c:c2,mesure:Math.round(n/cm*10*10)/10};
+}
+// Patrons fixes proposés par l'appli (écrits pour elle, au format d'import)
+const PATRONS_APPLI = {
+  "app-link78": `PATRON Bonnet Link : reprise au tour 78
+taille enfant de 8 ans, tête de 52 cm, tension de 20 brides pour 10 cm
+source Correction du bonnet Link en brides, pour un bonnet arrivé à 80 brides et 40 cm de tour au tour 77
+fils vert
+PIÈCE Fin du bonnet
+fil vert
+ÉTAPE Ce patron reprend un bonnet Link en brides déjà commencé : tour 77 fait, 80 brides, environ 40 cm de tour. Avec une tension de 20 brides pour 10 cm, il faut 102 brides pour une tête de 52 cm : on élargit donc plus vite, avec 4 augmentations par tour.
+REPRISE T77 [80]
+T78 : (19 br, 1 aug) 4 fois [84]
+T79 : (20 br, 1 aug) 4 fois [88]
+MESURE 43-45 : Si l'écart est grand, recompte tes mailles : il doit y en avoir 88.
+T80 : (21 br, 1 aug) 4 fois [92]
+T81 : (22 br, 1 aug) 4 fois [96]
+T82 : (23 br, 1 aug) 4 fois [100]
+T83 : (49 br, 1 aug) 2 fois [102]
+MESURE 50-52 : S'il manque plus d'un centimètre, fais un tour de plus avant de continuer : (50 br, 1 aug) 2 fois, pour 104 mailles (les tours suivants en auront 104 au lieu de 102).
+T84-85 : 1 br dans chaque m [102]
+T86 : 1 ms dans chaque m, dans le brin arrière [102]
+T87 : 1 ms dans chaque m, dans le brin arrière [102]
+MESURE 46-50 : Essaie le bonnet sur la tête de l'enfant : le bord doit tenir sans serrer. Trop serré : défais le bord et refais-le avec un crochet plus gros. Trop large : avec un crochet plus petit.
+T88-93 : 1 ms dans chaque m, dans le brin arrière [102]
+T94 : 1 mc dans chaque m [102]
+ÉTAPE Coupe le fil en laissant 15 cm, rentre tous les fils. La pointe pend dans le dos : pas besoin de la coudre.`
+};
+
+if (typeof module!=="undefined") module.exports={controles,recalcLink,PATRONS_APPLI,compute,AGES,HOOKS,HOOKS_BR,PATTERNS,expand,explain,kind,lirePatron,separerPatrons,pasPiece,segments,compter,enMots,couleurFil};
 </script>
 
 <script>
@@ -445,7 +505,7 @@ function reduirePhoto(fichier){ // côté le plus long : 640 px, JPEG qualité 0
       c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg",0.8)); };
     img.onerror=()=>{ URL.revokeObjectURL(u); ko(new Error("image illisible")); };
     img.src=u; }); }
-function patronLu(id){ const m=mesPatrons.find(x=>x.id===id); if(!m) return null;
+function patronLu(id){ const m=PATRONS_APPLI[id]?{texte:PATRONS_APPLI[id]}:mesPatrons.find(x=>x.id===id); if(!m) return null;
   if(!cacheLu[id]||cacheLu[id].t!==m.texte) cacheLu[id]={t:m.texte,P:lirePatron(m.texte)}; return cacheLu[id].P; }
 let projets=store.get("crochet-projets",[]);
 if(!Array.isArray(projets)) projets=[];
@@ -550,6 +610,8 @@ function vueAccueil(){
     <div class="grid">
       ${Object.keys(PATTERNS).map(id=>{ const c=compute({...reg,pat:id}); const C=CARDS[id];
         return `<a class="card" href="#patron-${id}" style="--c:${C.couleur}">${C.svg}<b>${PATTERNS[id].nom}</b><small>${C.niveau} · ${c.res.rounds} tours</small></a>`; }).join("")}
+      ${Object.keys(PATRONS_APPLI).map(id=>{ const P=patronLu(id), ph=photoDe(id);
+        return `<a class="card ${ph?"ph":""}" href="#mon-${id}" style="--c:#9ad48a${ph?`;background-image:linear-gradient(rgba(0,0,0,0) 35%,rgba(0,0,0,.7)),url(${ph})`:""}"><span class="tag">Reprise</span>${ph?"":CARDS.link.svg}<b>${esc(P.nom)}</b><small>Pour un bonnet déjà commencé</small></a>`; }).join("")}
       ${BIENTOT.map(b=>`<div class="card soon" style="--c:${b.couleur}" aria-disabled="true"><span class="tag">Bientôt</span>${b.svg}<b>${b.nom}</b><small>${b.niveau}</small></div>`).join("")}
     </div>`;
 }
@@ -703,6 +765,12 @@ function vueProjet(p){
         <p class="expl">${explain(l,i)}</p>
         <span class="chip">→ ${l.n} mailles à la fin</span>
       </section>
+      ${(()=>{ const k=controles(p.reg,c).find(x=>x.r===s);
+        if(!k){ const m=msgMesure; msgMesure=""; return m?`<div style="display:grid;gap:8px">${m}</div>`:""; }
+        const consigne = k.sorte==="diametre" ? `À la fin de ce tour, pose le disque à plat et mesure sa largeur (son diamètre) : environ ${fmt(k.exp)} cm.`
+          : k.sorte==="bord" ? `Essaie le bonnet sur la tête et mesure le tour du bord sans tirer : environ ${fmt(k.exp,0)} cm, un peu moins que la tête (${fmtN(k.tete)} cm).`
+          : `À la fin de ce tour, mesure le tour du bonnet sans tirer : environ ${fmt(k.exp)} cm.`;
+        return carteMesure(consigne,`data-n="${k.n}" data-exp="${k.exp}" data-sorte="${k.sorte}"`); })()}
       <section class="vis">${svgVue(p,c,tours,s)}<p>${texteVue(p,c,l,s)}</p></section>
       <p class="ensuite">${ens}</p>`;
   } else if(s===R+1){
@@ -841,8 +909,44 @@ function vueSommaire(p){
     <div class="q2">Fils</div>
     <div class="fils">${I.P.fils.map(f=>`<span><i class="dotc" style="background:${couleurFil(f)}"></i>${esc(f)}</span>`).join("")}</div>
     ${I.cur?`<a class="go2" href="#piece-${p.id}-${I.cur.i}">${I.fait>0?"Continuer":"Commencer"} : ${esc(I.cur.pc.nom)}</a>`:""}
-    <button class="del ${supprPat===p.imp?"sur":""}" data-delpat="${p.imp}" style="justify-self:center">${supprPat===p.imp?"Confirmer : supprimer ce patron":"Supprimer ce patron"}</button>`;
+    ${PATRONS_APPLI[p.imp]?"":`<button class="del ${supprPat===p.imp?"sur":""}" data-delpat="${p.imp}" style="justify-self:center">${supprPat===p.imp?"Confirmer : supprimer ce patron":"Supprimer ce patron"}</button>`}`;
   app.dataset.projet=p.id;
+}
+
+/* ===== Contrôles de taille ===== */
+let msgMesure="";
+function carteMesure(consigne,attrs,apres){
+  const m=msgMesure; msgMesure="";
+  return `<section class="special"><span class="tt" style="font:800 .78rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">Contrôle de taille</span>
+    <p class="sp" style="margin:0">${consigne}</p>
+    <div class="mesure"><input type="number" id="mesure-cm" inputmode="decimal" step="0.5" min="1" max="200" placeholder="cm" aria-label="Mesure en centimètres"><button class="btn" id="mesure-ok" ${attrs}>Vérifier</button></div>
+    <div id="mesure-msg" role="status">${m}</div>${apres||""}</section>`;
+}
+function verifierMesure(b){
+  const cm=parseFloat(($("#mesure-cm").value||"").replace(",",".")), z=$("#mesure-msg");
+  if(!(cm>0)){ z.innerHTML=`<p class="hint">Entre ta mesure en centimètres.</p>`; return; }
+  const d=b.dataset;
+  if(d.min!==undefined){ // étape MESURE d'un patron importé
+    const min=+d.min, max=+d.max;
+    z.innerHTML = cm<min ? `<p class="note">Il manque ${fmt(min-cm)} cm. Lis la consigne ci-dessous.</p>`
+      : cm>max ? `<p class="note">C'est ${fmt(cm-max)} cm de trop. Lis la consigne ci-dessous.</p>`
+      : `<p class="okv">✓ C'est la bonne taille, tu peux continuer.</p>`;
+    return;
+  }
+  // bonnet calculé par l'appli
+  const p=projetCourant(); if(!p) return;
+  const n=+d.n, exp=+d.exp, sorte=d.sorte, ecart=cm/exp-1;
+  if(Math.abs(ecart)<=0.06){ z.innerHTML=`<p class="okv">✓ C'est la bonne taille (${fmt(exp)} cm attendus), tu peux continuer.</p>`; return; }
+  if(sorte==="bord"){ z.innerHTML=`<p class="note">${ecart<0?"Le bord est plus serré que prévu":"Le bord est plus large que prévu"}. Essaie le bonnet sur la tête : s'il ${ecart<0?"serre trop, refais le bord avec un crochet plus gros":"baille, refais le bord avec un crochet plus petit"}.</p>`; return; }
+  if(p.reg.pat!=="link"){
+    const st=Math.round(n/(cm*Math.PI)*10*10)/10;
+    z.innerHTML=`<p class="note">Ton disque fait ${fmt(cm)} cm au lieu de ${fmt(exp)} : ta tension est d'environ ${fmt(st)} mailles pour 10 cm (le patron suppose ${fmtN(p.reg.st)}). Le bonnet serait ${ecart<0?"trop petit":"trop grand"}. Le plus sûr : recommencer un ouvrage avec ${fmt(st)} mailles dans l'échantillon, ou changer de crochet.</p>`;
+    return;
+  }
+  const R=recalcLink(p.reg,n,cm), c0=compute(p.reg), plus=R.c.res.rounds-c0.res.rounds;
+  z.innerHTML=`<p class="note">Ton tour fait ${fmt(cm)} cm au lieu de ${fmt(exp)} : tu crochètes environ <b>${fmt(R.mesure)} brides pour 10 cm</b> (le patron suppose ${fmtN(p.reg.stBr)}). Le bonnet ferait ${fmt(c0.circ*cm/exp,0)} cm de tour au lieu de ${fmt(c0.target,0)}.</p>
+    <p class="hint">En recalculant, le bonnet ira jusqu'à ${R.c.N} mailles et ${R.c.res.rounds} tours${plus>0?` (${plus} tours de plus : la pointe sera plus longue)`:plus<0?` (${-plus} tours de moins)`:""}. Les tours déjà faits ne changent pas.</p>
+    <button class="go" id="recalc" data-st="${R.reg.stBr}">Recalculer la suite avec ma tension</button>`;
 }
 
 /* ===== Pas à pas d'une pièce ===== */
@@ -881,7 +985,11 @@ function vuePiece(p,i){
     const nx=x.pas[L.local+1];
     if(nx){ const ne=x.pc.etapes[nx.ei]; ensuite = nx.type==="tour" ? (nx.ei===st.ei ? `Ensuite : encore ${e.b-st.r} tour${e.b-st.r>1?"s":""} pareil${e.b-st.r>1?"s":""}.` : `Ensuite : <b>T${nx.r}</b> · ${filsHTML(ne.texte)} (${ne.n})`) : "Ensuite : une étape hors tour."; }
     else ensuite = L.copie<x.pc.fois ? `Ensuite : la ${L.copie+1}ᵉ pièce, depuis le début.` : "Ensuite : la pièce est finie.";
-    if(st.type==="etape"){
+    if(st.type==="mesure"){
+      bouton="Continuer ✓";
+      corps=debut+carteMesure(`Mesure le tour sans tirer : il doit faire entre ${fmtN(e.min)} et ${fmtN(e.max)} cm.`,
+        `data-min="${e.min}" data-max="${e.max}"`, e.texte ? `<p class="expl">${filsHTML(e.texte)}</p>` : "");
+    } else if(st.type==="etape"){
       bouton="C'est fait ✓";
       const avant = nx&&nx.type==="tour" ? `À faire avant le tour ${nx.r}` : x.pc.montage ? `Montage · étape ${L.local+1} sur ${len}` : "À faire";
       corps=debut+`<section class="special"><span class="tt" style="font:800 .78rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)">${avant}</span><p class="sp" style="margin:0">${filsHTML(e.texte)}</p></section>`;
@@ -917,11 +1025,12 @@ function ouvrirNotice(p,i){
   sheet.innerHTML=`<div>
     <div class="top"><b>${esc(x.pc.nom)} : la notice</b><button class="ic" id="fermer" aria-label="Fermer">✕</button></div>
     <p class="hint">Touche une ligne pour y aller.</p>
-    <div class="lst">${x.pc.etapes.map((e,ei)=>{
+    <div class="lst">${x.pc.etapes.map((e,ei)=>{ if(e.type==="reprise") return "";
       const a=x.pas.findIndex(t=>t.ei===ei), b=len-1-[...x.pas].reverse().findIndex(t=>t.ei===ei);
       const cls= local>b?"ok":(local>=a&&local<=b?"now":"");
-      const lab = e.type==="tour" ? (e.a===e.b?`T${e.a}`:`T${e.a} à T${e.b}`) : "★";
-      return `<button class="${cls}" data-saut="${base+a}"><span class="dot ${cls==="ok"?"f":""}"></span><span>${lab} · ${filsHTML(e.texte)}</span><em>${e.type==="tour"?e.n:""}</em></button>`; }).join("")}</div>
+      const lab = e.type==="tour" ? (e.a===e.b?`T${e.a}`:`T${e.a} à T${e.b}`) : e.type==="mesure" ? "Mesure" : "★";
+      const txt = e.type==="mesure" ? `entre ${fmtN(e.min)} et ${fmtN(e.max)} cm` : filsHTML(e.texte);
+      return `<button class="${cls}" data-saut="${base+a}"><span class="dot ${cls==="ok"?"f":""}"></span><span>${lab} · ${txt}</span><em>${e.type==="tour"?e.n:""}</em></button>`; }).join("")}</div>
   </div>`;
   sheet.hidden=false; sheet.scrollTop=0; sheet.dataset.projet=p.id; sheet.dataset.piece=i;
   const now=sheet.querySelector(".now"); if(now) now.scrollIntoView({block:"center"});
@@ -987,6 +1096,12 @@ document.addEventListener("click",async e=>{
     try{ await navigator.clipboard.writeText(txt); msg.textContent="Patron copié."; zone.hidden=true; }
     catch(err){ msg.textContent="La copie automatique est bloquée ici : sélectionne le texte ci-dessous."; zone.hidden=false; zone.value=txt; zone.focus(); zone.select(); }
     return; }
+  // Contrôles de taille
+  if(b.id==="mesure-ok"){ verifierMesure(b); return; }
+  if(b.id==="recalc"){ const p=projetCourant(); if(!p) return;
+    p.reg={...p.reg,stBr:+b.dataset.st}; p.maj=Date.now(); saveProjets();
+    const c=compute(p.reg); msgMesure=`<p class="okv">✓ Suite recalculée : ${c.N} mailles au plus large, ${c.res.rounds} tours en tout.</p>`;
+    vueProjet(p); return; }
   // Patrons importés
   if(b.id==="imp-ajouter"){ ajouterImport(); return; }
   if(b.id==="inext"){ const p=trouverProjet(app.dataset.projet); if(p) bougerImp(p,+app.dataset.piece,1); return; }

@@ -5,7 +5,7 @@ const racine = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const ctx = { module: { exports: {} } }; vm.createContext(ctx); vm.runInContext(scripts[0], ctx);
-const { compute, AGES, HOOKS, HOOKS_BR, expand, explain, lirePatron, separerPatrons, pasPiece, enMots } = ctx.module.exports;
+const { controles, recalcLink, PATRONS_APPLI, compute, AGES, HOOKS, HOOKS_BR, expand, explain, lirePatron, separerPatrons, pasPiece, enMots } = ctx.module.exports;
 
 let erreurs = 0;
 const ko = msg => { erreurs++; console.log("✗ " + msg); };
@@ -83,7 +83,25 @@ if (B.erreurs.length !== 1 || !/tour 5/.test(B.erreurs[0])) ko("import : travail
 if (enMots("(1 demi-br, 1 aug) 12 fois") !== "« 1 demi-bride, 1 augmentation » 12 fois.") ko("import : demi-brides en mots " + enMots("(1 demi-br, 1 aug) 12 fois"));
 if (enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms") !== "1 maille serrée, « 3 mailles serrées, 1 diminution » 7 fois, 2 mailles serrées.") ko("import : consigne en mots " + enMots("1 ms, (3 ms, 1 dim) 7 fois, 2 ms"));
 
-// 4. Service worker : chaque fichier listé existe
+// 4. Reprise, mesures et recalcul
+for (const [id, t] of Object.entries(PATRONS_APPLI)) {
+  const P = lirePatron(t);
+  if (P.erreurs.length || P.avert.length || P.verifies !== P.tours) ko(`${id} : ${P.erreurs.concat(P.avert).join(" / ")} (${P.verifies}/${P.tours} vérifiés)`);
+}
+const L78 = lirePatron(PATRONS_APPLI["app-link78"]), pas78 = pasPiece(L78.pieces[0]);
+if (pas78[1].type !== "tour" || pas78[1].r !== 78 || !pas78.some(x => x.type === "mesure")) ko("reprise : le pas à pas ne commence pas au tour 78");
+if (!lirePatron("PATRON R\nPIÈCE P\nREPRISE T10 [20]\nT11 : 22 ms [20]").erreurs.length) ko("reprise : un compte faux n'est pas repéré");
+const k8 = controles(base, ref);
+if (k8.length < 4 || !k8.some(k => k.sorte === "bord") || !k8.some(k => k.n === ref.N && k.sorte === "tour")) ko("contrôles du bonnet Link : " + JSON.stringify(k8));
+const re = recalcLink(base, 80, 40);   // le cas réel : 80 brides, 40 cm au tour 77
+if (re.mesure !== 20 || re.c.N !== 102) ko(`recalcul : ${re.mesure} brides/10 cm, ${re.c.N} mailles (attendu 20 et 102)`);
+const re2 = recalcLink(base, 80, 60);  // tension lâche : on garde au moins les mailles déjà faites
+if (re2.c.N < 80) ko(`recalcul (tension lâche) : ${re2.c.N} mailles, moins que les 80 déjà faites`);
+for (const r of [re.reg, re2.reg]) { const a = expand(compute(base).res.lines), b = expand(compute(r).res.lines), lb = compute(r).res.lines, la = compute(base).res.lines;
+  for (let i = 0; i < 77; i++) if (la[a[i].li].n !== lb[b[i].li].n) { ko(`recalcul : le tour ${i + 1} change`); break; } }
+if (controles({ ...base, pat: "rond" }, ref2).length !== 2) ko("contrôles du bonnet rond");
+
+// 5. Service worker : chaque fichier listé existe
 const sw = fs.readFileSync(path.join(racine, "sw.js"), "utf8");
 const files = JSON.parse(sw.match(/FILES\s*=\s*(\[[^\]]*\])/)[1].replace(/'/g, '"'));
 for (const f of files) if (f !== "./" && !fs.existsSync(path.join(racine, f))) ko(`sw.js : ${f} introuvable`);

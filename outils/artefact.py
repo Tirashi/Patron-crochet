@@ -2,24 +2,26 @@
 """Fabrique la copie de index.html pour l'artefact claude.ai.
 
 Usage : python3 outils/artefact.py CHEMIN_DE_SORTIE.html
-L'artefact ajoute lui-même <!doctype>, <head> et <body> : on les retire, avec
-le manifeste, les icônes et l'enregistrement du service worker (inutiles là-bas).
+La copie est une page complète (<!DOCTYPE html>), sans manifeste, icônes ni
+service worker (inutiles et refusés dans un artefact), avec la balise
+claude:search que demande le serveur des artefacts.
 """
 import re, sys, pathlib
 
 racine = pathlib.Path(__file__).resolve().parent.parent
 s = (racine / "index.html").read_text(encoding="utf-8")
 
-debut = s.index("<title>")
-titre = s[debut:s.index("</title>") + 8]
-liens = s[s.index('<link rel="stylesheet"'):s.index("<style>")]
-corps = s[s.index("<style>"):]
-corps = corps.replace("</style>\n</head>\n<body>\n", "</style>\n", 1)
-corps = re.sub(r'<script>\s*if\("serviceWorker" in navigator\).*?</script>\s*', "", corps, flags=re.S)
-corps = re.sub(r"\s*</body>\s*</html>\s*$", "\n", corps)
-sortie = titre + '\n<meta name="claude:viewport-fit-sides" content="cover">\n' + liens + corps
-for interdit in ("<!doctype", "<html", "<head>", "<body>", "manifest.webmanifest", "sw.js"):
-    if interdit in sortie:
+s = re.sub(r'\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>', "", s)
+s = re.sub(r'<script>\s*if\("serviceWorker" in navigator\).*?</script>\s*', "", s, flags=re.S)
+recherche = ('<meta name="claude:search" content="Générateur de patrons de crochet en français : '
+             'bonnets calculés à la taille de la tête, au crochet et à l\'échantillon, patrons importés '
+             'et peluches en pièces, guidés tour par tour avec cases à cocher et contrôles de taille. '
+             'Interface de téléphone verte, claire ou sombre.">')
+s = s.replace("</title>", "</title>\n" + recherche, 1)
+for interdit in ("manifest.webmanifest", "serviceWorker"):
+    if interdit in s:
         sys.exit(f"Reste « {interdit} » dans la copie : vérifier outils/artefact.py")
-pathlib.Path(sys.argv[1]).write_text(sortie, encoding="utf-8")
+if not s.lstrip().lower().startswith("<!doctype html>"):
+    sys.exit("La copie doit commencer par <!DOCTYPE html>")
+pathlib.Path(sys.argv[1]).write_text(s, encoding="utf-8")
 print("Copie écrite :", sys.argv[1])

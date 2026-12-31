@@ -25,3 +25,4 @@ Idées de patrons et de fonctions. ✅ fait, ❌ abandonné (avec la raison), �
 - Partage vers l'appli depuis le menu « Partager » d'Android (manifeste `share_target`), pour ouvrir un fichier de patron directement.
 - ✅ Bonnet Link en brides, très long, d'après un bonnet déjà réalisé (06/12) ; remplace la version en mailles serrées.
 - Bord en vraies côtes au crochet (brides en relief avant et arrière), plus élastique, pour plus tard.
+- ✅ Contrôles de taille dans le pas à pas et recalcul d'après la mesure (31/12), après un bonnet Link trop petit de 11 cm au tour 77.

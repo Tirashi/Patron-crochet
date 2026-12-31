@@ -6,6 +6,7 @@ Petite application web qui génère des patrons de crochet adaptés à la taille
 - Réglages en gros boutons : âge ou tour de tête, ajustement, longueur de la pointe, crochet (2,5 à 6 mm), échantillon (mailles et rangs pour 10 cm), pelote. Le nombre de mailles, de tours, la hauteur et la laine se recalculent aussitôt.
 - Pas à pas : un tour par écran, avec la consigne expliquée en mots simples, un petit dessin qui montre où on en est, et un gros bouton « Tour fait ». L'écran reste allumé.
 - Mes patrons : un patron de magazine ou de kit, transcrit par Claude à partir de photos, se colle dans « Importer un patron ». Il reste sur le téléphone. Les peluches en plusieurs pièces ont un sommaire, un pas à pas par pièce (pièces en double comptées), les tours en couleur avec une case à cocher par fil, et les étapes hors tours (yeux, rembourrage, montage) sur des écrans à part.
+- Contrôles de taille : de temps en temps, le pas à pas demande de mesurer le tour ; si la tension diffère de l'échantillon, l'appli recalcule la suite sans toucher aux tours déjà faits. Un patron « Bonnet Link : reprise au tour 78 » corrige un bonnet commencé trop serré.
 - Ouvrages en cours gardés sur l'appareil, patron complet consultable et copiable, page d'aide (abréviations, cercle magique, échantillon).
 - S'installe sur le téléphone (appli PWA) et marche hors ligne.
 
